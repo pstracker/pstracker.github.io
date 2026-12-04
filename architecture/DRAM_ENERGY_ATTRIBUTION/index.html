@@ -1,0 +1,1372 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Workflow energy measurement and attribution for Linux hosts">
+      
+      
+      
+        <link rel="canonical" href="https://pstracker.github.io/architecture/DRAM_ENERGY_ATTRIBUTION/">
+      
+      
+        <link rel="prev" href="../CPU_ENERGY_ATTRIBUTION/">
+      
+      
+        <link rel="next" href="../GPU_ENERGY_ATTRIBUTION/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>DRAM attribution - pstracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#dram-energy-attribution" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pstracker" class="md-header__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pstracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              DRAM attribution
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pstracker" class="md-nav__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    pstracker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HTTP_API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/REPORTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/PHASE_MARKERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase markers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/CODE_PROFILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HISTORICAL_STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/DASK_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dask integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HARDWARE_COLLECTOR_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/COMPILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#energy-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Energy Budget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attribution-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attribution Methods
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#allocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Allocation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#required-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Required Evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#host-intervals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host Intervals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../WALL_ENERGY_RECONCILIATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE_LEVEL_ENERGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code-level energy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../POWER_MODEL_ARTIFACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Power model artifact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#energy-budget" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Energy Budget
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#attribution-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Attribution Methods
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#allocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Allocation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#required-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Required Evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#host-intervals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Host Intervals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="dram-energy-attribution">DRAM Energy Attribution<a class="headerlink" href="#dram-energy-attribution" title="Permanent link">&para;</a></h1>
+<p><strong>Architecture:</strong> <code>ARCHITECTURE.md</code></p>
+<p><strong>Implementation checklist:</strong> <code>../development/PLAN.md</code></p>
+<h2 id="contract">Contract<a class="headerlink" href="#contract" title="Permanent link">&para;</a></h2>
+<p>DRAM attribution divides one socket-local memory-energy budget among workflows, <code>non_workflow</code> and <code>system_shared</code>. DRAM traffic can originate from CPU cores, prefetchers, writeback, integrated GPUs, and DMA devices, so CPU time and RSS are not direct ownership evidence.</p>
+<p>For every valid DRAM domain window:</p>
+<p>$$
+\sum_w E^{DRAM}<em>w+E^{DRAM}</em>{system_shared}=E^{DRAM}_{budget}.
+$$</p>
+<h2 id="energy-budget">Energy Budget<a class="headerlink" href="#energy-budget" title="Permanent link">&para;</a></h2>
+<p>Use sources in this order:</p>
+<ol>
+<li>DRAM RAPL, discovered by domain name with its own wrap range and validity.</li>
+<li>A calibrated IMC read/write traffic model.</li>
+<li>A machine-specific estimated budget with explicitly weak quality.</li>
+<li>Mark the domain unavailable.</li>
+</ol>
+<p>Before using DRAM RAPL in wall reconciliation, record whether it is outside or inside package coverage. Missing RAPL is unavailable, not zero.</p>
+<p>When DRAM RAPL is absent, the initial model is:</p>
+<p>$$
+\hat E_{DRAM}=P_{0}\Delta t+\alpha_rN_{reads}+\alpha_wN_{writes}.
+$$</p>
+<p><code>P0</code> is the fitted <em>zero-traffic</em> intercept, not the observed idle power: idle windows still carry background traffic, which the alternating idle-anchored fit removes from the duration term before settling it. Add features or nonlinear behavior only when intervention tests show an improvement. Saturation and correlated read/write traffic can invalidate a simple linear fit.</p>
+<h2 id="model-roles">Model Roles<a class="headerlink" href="#model-roles" title="Permanent link">&para;</a></h2>
+<p>The CPU and DRAM models play fundamentally different roles, and the difference follows from what their inputs can resolve:</p>
+<ul>
+<li>The CPU model's terms are scoped to logical CPUs, physical cores, and sockets. Those per-entity contribution scores distribute the socket's measured PP0 budget, and the measured total always wins over the model's prediction.</li>
+<li>The DRAM model's inputs are socket-wide IMC read/write line totals. Those counters aggregate every core, prefetcher, writeback, integrated GPU, and DMA engine on the socket, so they carry no process identity. The DRAM model therefore cannot distribute energy among processes the way the CPU model does.</li>
+</ul>
+<p>The DRAM model has exactly two valid jobs:</p>
+<ol>
+<li><strong>Zero-traffic baseline decomposition.</strong> Setting the traffic features to zero leaves $P_0\Delta t$: the fitted counterfactual energy of a window with no memory traffic beyond the machine's own floor. That component is not caused by any workflow, so it belongs in <code>system_shared</code>, and it is identified by the same alternating idle-anchored fit that produces the full model.</li>
+<li><strong>Budget fallback.</strong> All three coefficients estimate a complete socket/window budget when measured DRAM RAPL is unavailable and IMC evidence is complete, labelled as estimated. As for CPU, only a DRAM method of <code>auto</code> estimates; an explicit DRAM method reports such a socket unavailable.</li>
+</ol>
+<p>Process ownership is a separate signal and never comes from these coefficients:</p>
+<p>$$
+E^{DRAM}<em>{p}
+=\left(E^{budget}</em>{DRAM}-P_0\Delta t\right)
+\frac{a_p}{a_{total}}
+$$</p>
+<p>where $a_p$ is independent per-process/per-cgroup evidence (MBM, memory PMU counters, LLC-miss proxies, or runtime fallback) and $a_{total}$ is total observed socket activity. Contrast with the CPU case, where the model itself supplies the weights:</p>
+<p>$$
+E^{CPU}<em>{p}
+=E^{measured}</em>{PP0}
+\frac{s_p}{\sum_j s_j}.
+$$</p>
+<h2 id="baseline">Baseline<a class="headerlink" href="#baseline" title="Permanent link">&para;</a></h2>
+<p>The zero-traffic baseline comes from the validated per-host power-model bundle: $P_0$ is the model's duration coefficient, scaled by the window duration and clamped to the selected budget. It stays in <code>system_shared</code>.</p>
+<p>When no bundle is loaded, the baseline is explicitly zero and the entire selected budget is dynamic. That is a weakened decomposition, recorded with a <code>dram_zero_traffic_baseline_unavailable</code> quality note, not a validated result. There is no separate baseline artifact; a second, weaker compatibility surface would only invite drift from the bundle's exact-host signature.</p>
+<p>Budget source and ownership proxy are independent: measured RAPL takes precedence over a labelled IMC-model estimate (in <code>auto</code> mode only), while owner activity uses LLC-miss-weighted runtime, then runtime share, then time-weighted process RSS when runtime ownership is unavailable. The RSS fallback divides by time-weighted host used memory, leaving the uncovered share in <code>non_workflow</code> (it also covers kernel and page cache, so it is a weak split); without NUMA placement it applies the same host-level share to each socket and is explicitly labelled weak. If no proxy has usable owner evidence, all dynamic energy remains in <code>non_workflow</code>.</p>
+<p><img alt="DRAM attribution fallback" src="../diagrams/dram_attribution_fallback.svg" /></p>
+<p>Diagram source: <a href="../diagrams/dram_attribution_fallback.d2"><code>diagrams/dram_attribution_fallback.d2</code></a>.</p>
+<p>The v4 workflow report retains numeric DRAM node totals, with one conserved <code>dram.sockets[]</code> row per valid budget. Every row records the applied proxy as <code>dram_miss_weighted_runtime_v1</code>, <code>dram_runtime_share_v1</code>, <code>dram_memory_usage_v1</code>, or <code>dram_non_workflow_v1</code>, its source (<code>measured_rapl_dram</code> or <code>model_estimated</code>), and any proxy fallback reason. Mixed sources and methods are represented by their separate socket rows, not by misleading node-level <code>mixed</code> labels. An invalid socket with no usable model budget appears in <code>unavailable_sockets[]</code> without joules; baseline treatment and proxy fallback order are unchanged. Baseline quality remains in node logs.</p>
+<p>The measured-vs-estimated budget source and the baseline source are independent: a model-estimated budget still decomposes its own duration term into the baseline, while a measured budget can lack a baseline when no bundle is loaded.</p>
+<h2 id="attribution-methods">Attribution Methods<a class="headerlink" href="#attribution-methods" title="Permanent link">&para;</a></h2>
+<p>The ownership proxy is a requestable policy, like the CPU policy. A workflow may carry <code>dram_attribution_policy</code>; when it does not, the node's configured DRAM method applies (<code>--dram-attribution-method</code>, <code>ATTRIBUTION_DRAM_METHOD</code>, <code>[attribution.dram].method</code>; default <code>auto</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Policy id</th>
+<th>Behavior</th>
+<th>Falls back to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dram_miss_weighted_runtime_v1</code> (also what <code>auto</code> requests)</td>
+<td>LLC-miss-weighted owner runtime</td>
+<td><code>dram_runtime_share_v1</code>, then <code>dram_memory_usage_v1</code>, then <code>dram_non_workflow_v1</code></td>
+</tr>
+<tr>
+<td><code>dram_runtime_share_v1</code></td>
+<td>Owner runtime share; cache-miss evidence is ignored even when available</td>
+<td><code>dram_memory_usage_v1</code>, then <code>dram_non_workflow_v1</code></td>
+</tr>
+<tr>
+<td><code>dram_memory_usage_v1</code></td>
+<td>Time-weighted resident memory on every socket, even where runtime evidence exists</td>
+<td><code>dram_non_workflow_v1</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>dram_non_workflow_v1</code> is an applied outcome (no usable ownership evidence) and cannot be requested. Each socket row records the applied policy; <code>fallback_reason</code> is set only when the applied policy differs from the requested one, so a forced <code>dram_runtime_share_v1</code> that is applied as asked carries no reason.</p>
+<p>An explicit DRAM method (anything but <code>auto</code>) uses measured DRAM RAPL only and fails at startup when that source is unavailable or disabled, or when <code>dram_miss_weighted_runtime_v1</code> is chosen with the cache-miss source disabled. <code>auto</code> additionally allows the labelled IMC-model budget estimate (needs the bundle). The DRAM method is independent of the CPU method: choosing <code>runtime_share_pp0_v1</code> for CPU does not disable the DRAM estimate under DRAM <code>auto</code>.</p>
+<h2 id="allocation">Allocation<a class="headerlink" href="#allocation" title="Permanent link">&para;</a></h2>
+<p>Separate the budget into baseline and traffic-dependent energy. Use activity weights in this order:</p>
+<table>
+<thead>
+<tr>
+<th>Quality</th>
+<th>Workflow activity evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>resctrl Memory Bandwidth Monitoring by workflow/cgroup</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Per-cgroup memory PMU events, LLC misses, and stores</td>
+</tr>
+<tr>
+<td>C</td>
+<td>CPU LLC-miss share plus separately observed GPU memory activity</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Socket IMC traffic distributed by topology-aware runtime</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Runtime or memory-pressure proxy, clearly marked weak</td>
+</tr>
+</tbody>
+</table>
+<p>For workflow $w$ and dynamic activity weight $a_w$:</p>
+<p>$$
+E^{dynamic}<em>{w}
+=\left(E</em>{budget}-E_{baseline}\right)
+\frac{a_w}{a_{total}},
+$$</p>
+<p>where $a_{total}$ is total observed socket activity, including activity no monitored workflow owns. If ownership coverage is incomplete, preserve the uncovered share in <code>non_workflow</code>; do not renormalize it onto observed workflows.</p>
+<p>Baseline has no immediate activity owner. Keep it in <code>system_shared</code> in the activity view. An operational view may allocate it by recorded memory-capacity reservation and window overlap. RSS is not a reservation and is not the primary dynamic-energy proxy.</p>
+<p>MBM is preferred but still requires capability checks for platform support, RMID limits, counter quality, wrap, and NUMA locality. IMC totals are used to assess whether workflow-level shares are plausible.</p>
+<h2 id="required-evidence">Required Evidence<a class="headerlink" href="#required-evidence" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>host, boot, socket, window and sequence identity;
+DRAM RAPL or modeled budget with source bounds and validity;
+IMC reads/writes and counter quality;
+workflow/cgroup memory activity and NUMA placement;
+CPU/GPU contributors to the same memory controllers;
+coverage relation to package and integrated-GPU domains
+</code></pre></div>
+<p>Policy selection and transitions occur at window boundaries. Loss of DRAM evidence changes only DRAM policy.</p>
+<h2 id="host-intervals">Host Intervals<a class="headerlink" href="#host-intervals" title="Permanent link">&para;</a></h2>
+<p>The node allocates DRAM on the same host grid as the CPU (<code>ARCHITECTURE.md</code> §5.4):</p>
+<ul>
+<li>Each host interval (one per <code>ATTRIBUTION_INTERVAL_MS</code>, split at workflow edges) gets its own DRAM window: budget, zero-traffic baseline, and owner proxy. It is allocated once per DRAM policy in use.</li>
+<li>A workflow's DRAM ledger is the sum of the host intervals inside its window.</li>
+<li>Short intervals (under 100 ms) use the same DRAM policy as any other interval. Only the CPU switches to runtime share for them.</li>
+<li>An interval longer than two attribution intervals is not allocated.</li>
+<li>If any interval of the window has no DRAM allocation (a counter reset, or no valid budget), DRAM is unavailable for the workflow, never partial. The workflow's DRAM notes say how many intervals lacked it.</li>
+</ul>
+<h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
+<p>Validate with idle, read-heavy, write-heavy, copy, random-access, NUMA, and bandwidth-saturation workloads. Include concurrent CPU and GPU traffic when they share memory controllers.</p>
+<p>Acceptance requires:</p>
+<ul>
+<li>Per-window and cumulative DRAM conservation.</li>
+<li>Correct wrap, reset, missing-domain, RMID exhaustion, and fallback behavior.</li>
+<li>Stable allocations under equivalent-workflow identity swaps.</li>
+<li>Held-out workload and host evaluation.</li>
+<li>No double-counting with package RAPL or integrated-GPU telemetry.</li>
+<li>Explicit residuals for traffic not represented by workflow activity.</li>
+</ul>
+<p>LLC misses remain a proxy: they omit or mix prefetching, stores, writeback, DMA, refresh, and row-buffer effects. Reports must not describe them as fixed-energy memory operations.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../CPU_ENERGY_ATTRIBUTION/" class="md-footer__link md-footer__link--prev" aria-label="Previous: CPU attribution">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                CPU attribution
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../GPU_ENERGY_ATTRIBUTION/" class="md-footer__link md-footer__link--next" aria-label="Next: GPU attribution">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                GPU attribution
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

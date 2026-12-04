@@ -1,0 +1,3312 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Workflow energy measurement and attribution for Linux hosts">
+      
+      
+      
+        <link rel="canonical" href="https://pstracker.github.io/usage/HTTP_API/">
+      
+      
+        <link rel="prev" href="../CONFIGURATION/">
+      
+      
+        <link rel="next" href="../REPORTING/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>HTTP API - pstracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#http-api-documentation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pstracker" class="md-header__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pstracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              HTTP API
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pstracker" class="md-nav__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    pstracker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#process-tracking-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process Tracking Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Process Tracking Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#start-tracking-a-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start Tracking a Process
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stop-tracking-a-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stop Tracking a Process
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-metrics-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current Metrics Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Current Metrics Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#health-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health Check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-tracking-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Tracking Status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-system-metrics-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get System Metrics Only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-measured-cpu-attribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Measured CPU Attribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#container-kubernetes-and-vm-metrics-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Container, Kubernetes and VM Metrics (Linux)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prometheus-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prometheus Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-process-specific-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Process-Specific Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-one-time-process-snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get One-Time Process Snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-one-time-system-snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get One-Time System Snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versioned-api-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versioned API Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Versioned API Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-node-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Node Identity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-node-capabilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Node Capabilities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#workflow-sessions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow Sessions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow Sessions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#start-a-workflow-session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start a workflow session
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Start a workflow session">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#timeline-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timeline format
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#end-a-workflow-session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        End a workflow session
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#introspect-a-workflow-session-diagnostic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Introspect a workflow session (diagnostic)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fetch-the-workflow-timeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fetch the workflow timeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-markers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase markers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#master-control-and-workflow-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Master Control and Workflow API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Master Control and Workflow API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create a workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get a workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#end-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        End a workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fetch-the-workflow-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fetch the workflow report
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#download-a-node-timeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Download a node timeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list-connected-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        List connected nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#daemon-control-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Daemon control endpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#historical-metrics-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Historical Metrics Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Historical Metrics Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-historical-system-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Historical System Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-historical-process-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Historical Process Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-all-historical-process-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get All Historical Process Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-historical-storage-statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Historical Storage Statistics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#historical-data-management-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Historical Data Management Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Historical Data Management Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clear-system-historical-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clear System Historical Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clear-process-historical-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clear Process Historical Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clear-all-historical-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clear All Historical Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#persist-data-to-disk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Persist Data to Disk
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Workflows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Workflows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quick-process-inspection-no-tracking-required" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Process Inspection (No Tracking Required)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#monitor-multiple-processes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitor Multiple Processes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collect-and-analyze-historical-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collect and Analyze Historical Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#continuous-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Continuous Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-backup-and-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Backup and Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Handling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rate Limiting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-considerations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security Considerations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See Also
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REPORTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PHASE_MARKERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase markers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE_PROFILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DASK_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dask integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HARDWARE_COLLECTOR_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/CPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/DRAM_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/GPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/WALL_ENERGY_RECONCILIATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/CODE_LEVEL_ENERGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code-level energy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/POWER_MODEL_ARTIFACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Power model artifact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#process-tracking-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process Tracking Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Process Tracking Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#start-tracking-a-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start Tracking a Process
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stop-tracking-a-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stop Tracking a Process
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#current-metrics-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Current Metrics Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Current Metrics Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#health-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health Check
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-tracking-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Tracking Status
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-system-metrics-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get System Metrics Only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-measured-cpu-attribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Measured CPU Attribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#container-kubernetes-and-vm-metrics-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Container, Kubernetes and VM Metrics (Linux)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prometheus-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prometheus Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-process-specific-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Process-Specific Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-one-time-process-snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get One-Time Process Snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-one-time-system-snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get One-Time System Snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#versioned-api-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Versioned API Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Versioned API Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-node-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Node Identity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-node-capabilities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Node Capabilities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#workflow-sessions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow Sessions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow Sessions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#start-a-workflow-session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Start a workflow session
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Start a workflow session">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#timeline-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timeline format
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#end-a-workflow-session" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        End a workflow session
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#introspect-a-workflow-session-diagnostic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Introspect a workflow session (diagnostic)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fetch-the-workflow-timeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fetch the workflow timeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-markers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase markers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#master-control-and-workflow-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Master Control and Workflow API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Master Control and Workflow API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Create a workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get a workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#end-a-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        End a workflow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fetch-the-workflow-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fetch the workflow report
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#download-a-node-timeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Download a node timeline
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#list-connected-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        List connected nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#daemon-control-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Daemon control endpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#historical-metrics-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Historical Metrics Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Historical Metrics Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#get-historical-system-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Historical System Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-historical-process-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Historical Process Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-all-historical-process-metrics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get All Historical Process Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#get-historical-storage-statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Get Historical Storage Statistics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#historical-data-management-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Historical Data Management Endpoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Historical Data Management Endpoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#clear-system-historical-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clear System Historical Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clear-process-historical-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clear Process Historical Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#clear-all-historical-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clear All Historical Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#persist-data-to-disk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Persist Data to Disk
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Common Workflows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Common Workflows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quick-process-inspection-no-tracking-required" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Process Inspection (No Tracking Required)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#monitor-multiple-processes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitor Multiple Processes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collect-and-analyze-historical-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collect and Analyze Historical Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#continuous-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Continuous Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-backup-and-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Backup and Cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-handling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Handling
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rate Limiting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-considerations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security Considerations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        See Also
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="http-api-documentation">HTTP API Documentation<a class="headerlink" href="#http-api-documentation" title="Permanent link">&para;</a></h1>
+<p>The pstracker-rs HTTP API provides endpoints for dynamic process tracking, metrics retrieval, and historical data management. The API is enabled by default on <code>http://0.0.0.0:8080</code>.</p>
+<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HTTP_ENABLED</code></td>
+<td><code>true</code></td>
+<td>Enable/disable HTTP API server</td>
+</tr>
+<tr>
+<td><code>HTTP_HOST</code></td>
+<td><code>0.0.0.0</code></td>
+<td>HTTP server bind address</td>
+</tr>
+<tr>
+<td><code>HTTP_PORT</code></td>
+<td><code>8080</code></td>
+<td>HTTP server port</td>
+</tr>
+</tbody>
+</table>
+<h2 id="process-tracking-endpoints">Process Tracking Endpoints<a class="headerlink" href="#process-tracking-endpoints" title="Permanent link">&para;</a></h2>
+<h3 id="start-tracking-a-process">Start Tracking a Process<a class="headerlink" href="#start-tracking-a-process" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>POST /track/start</code></p>
+<p><strong>Description</strong>: Initiates tracking of a specific process and all its child processes. The tracker will collect CPU, memory, I/O, and energy metrics for the process tree at each collection interval.</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>pid</code> (integer, required): Process ID to track</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Process tracking started successfully
+- <code>400 Bad Request</code>: Process does not exist or invalid PID</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"success"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Started tracking PID 1234"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pid"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tracked_pids"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1234</span><span class="p">,</span><span class="w"> </span><span class="mi">5678</span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Notes</strong>:
+- Process must exist before tracking can start
+- If the process is already being tracked, returns success without error
+- Multiple processes can be tracked simultaneously
+- Child processes are automatically discovered and tracked</p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/track/start?pid=1234"</span>
+</code></pre></div></p>
+<hr />
+<h3 id="stop-tracking-a-process">Stop Tracking a Process<a class="headerlink" href="#stop-tracking-a-process" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>POST /track/stop</code></p>
+<p><strong>Description</strong>: Stops tracking a specific process or all processes. Historical data is retained until explicitly cleared.</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>pid</code> (integer, optional): Process ID to stop tracking. If omitted, stops tracking all processes.</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Successfully stopped tracking
+- <code>400 Bad Request</code>: Specified PID was not being tracked</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"success"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Stopped tracking PID 1234"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pid"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tracked_pids"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">5678</span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Examples</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Stop tracking specific process</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/track/stop?pid=1234"</span>
+
+<span class="c1"># Stop tracking all processes</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/track/stop"</span>
+</code></pre></div></p>
+<h2 id="current-metrics-endpoints">Current Metrics Endpoints<a class="headerlink" href="#current-metrics-endpoints" title="Permanent link">&para;</a></h2>
+<h3 id="health-check">Health Check<a class="headerlink" href="#health-check" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /health</code></p>
+<p><strong>Description</strong>: Simple health check to verify the API server is running and responsive.</p>
+<p><strong>Input</strong>: None</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Server is running</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code>OK
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"http://localhost:8080/health"</span>
+</code></pre></div></p>
+<hr />
+<h3 id="get-tracking-status">Get Tracking Status<a class="headerlink" href="#get-tracking-status" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /status</code></p>
+<p><strong>Description</strong>: Returns tracking status including the number of tracked processes, their PIDs, and detailed process metrics.</p>
+<p><strong>Input</strong>: None</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Always returns successfully</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"tracking_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tracked_pids"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1234</span><span class="p">,</span><span class="w"> </span><span class="mi">5678</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"process_metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"1234"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* detailed process tree metrics */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"5678"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* detailed process tree metrics */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"http://localhost:8080/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div></p>
+<hr />
+<h3 id="get-system-metrics-only">Get System Metrics Only<a class="headerlink" href="#get-system-metrics-only" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /metrics/system</code></p>
+<p><strong>Description</strong>: Retrieves system-level metrics without any process-specific data. Useful when you only need system resource usage and energy consumption.</p>
+<p><strong>Input</strong>: None</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Metrics available
+- <code>404 Not Found</code>: No metrics collected yet</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="mf">1702640445123.456</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"myserver"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"cpu_usage_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">25.5</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_used_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">8589934592</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_total_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">17179869184</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_usage_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">50.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"swap_used_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"swap_total_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">2147483648</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"rapl"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"package-0"</span><span class="p">:</span><span class="w"> </span><span class="mi">123456789012</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"power"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"current_power_watts"</span><span class="p">:</span><span class="w"> </span><span class="mf">45.234</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"today_energy_wh"</span><span class="p">:</span><span class="w"> </span><span class="mf">1234.5</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"device_on"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/system"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div></p>
+<hr />
+<h3 id="get-measured-cpu-attribution">Get Measured CPU Attribution<a class="headerlink" href="#get-measured-cpu-attribution" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /metrics/attribution</code></p>
+<p><strong>Description</strong>: Reports the conserved CPU-core (PP0) allocation of a standalone run (<code>--pid</code> or a command after <code>--</code>). <code>status</code> is <code>pending</code> until the monitored process ends and <code>finalized</code> once its single allocation window is written. In daemon mode this endpoint stays <code>pending</code>; workflow energy is reported through the workflow session and the master report. Owners, <code>non_workflow</code> (active energy no owner caused) and <code>system_shared</code> (idle floor) reconcile to the selected budget; <code>conservation_error_j</code> is the absolute residual. The raw high-frequency hardware observation is internal to the node and is not exposed.</p>
+<p><code>allocation_policy</code> is the policy that was actually applied and <code>allocation_tier</code> its algorithm family (<code>model</code>, <code>runtime_share</code>, or <code>runtime_share_machine_wide</code>); <code>fallback_reason</code> is present when the node's preferred policy could not be applied. All fields are <code>null</code> (and <code>owner_totals</code> empty) until the window is finalized — unavailable is never reported as zero. Owner keys are <code>pid-&lt;pid&gt;</code>, <code>container-&lt;id&gt;</code>, or <code>pod-&lt;uid&gt;</code>.</p>
+<p><strong>Input</strong>: None</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"finalized"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"workflow_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"wf-uuid"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"allocation_policy"</span><span class="p">:</span><span class="w"> </span><span class="s2">"runtime_share_pp0_v1"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"allocation_tier"</span><span class="p">:</span><span class="w"> </span><span class="s2">"runtime_share"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"fallback_reason"</span><span class="p">:</span><span class="w"> </span><span class="s2">"full_hardware_unavailable"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"last_period"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* finalized allocation window */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"total_measured_pp0_j"</span><span class="p">:</span><span class="w"> </span><span class="mf">1234.5</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"owner_totals"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"pid-1234"</span><span class="p">:</span><span class="w"> </span><span class="mf">800.0</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"total_non_workflow_pp0_j"</span><span class="p">:</span><span class="w"> </span><span class="mf">434.5</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"total_system_shared_pp0_j"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"conservation_error_j"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/attribution"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div></p>
+<hr />
+<h3 id="container-kubernetes-and-vm-metrics-linux">Container, Kubernetes and VM Metrics (Linux)<a class="headerlink" href="#container-kubernetes-and-vm-metrics-linux" title="Permanent link">&para;</a></h3>
+<p>Available when the corresponding collector is enabled (<code>COLLECTOR_INCLUDE_CONTAINERS</code>, <code>COLLECTOR_INCLUDE_K8S_PODS</code>, <code>COLLECTOR_INCLUDE_VMS</code>); each returns the latest collected list.</p>
+<ul>
+<li><code>GET /metrics/containers</code>: all tracked containers.</li>
+<li><code>GET /metrics/container/{id}</code>: one container with the latest system snapshot; <code>404</code> for an unknown id.</li>
+<li><code>GET /metrics/k8s</code>: tracked Kubernetes pods and their containers.</li>
+<li><code>GET /metrics/vms</code>: tracked virtual machines.</li>
+</ul>
+<h3 id="prometheus-metrics">Prometheus Metrics<a class="headerlink" href="#prometheus-metrics" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /metrics/prometheus</code></p>
+<p><strong>Description</strong>: OpenMetrics text exposition of the current system, process, container and finalized attribution metrics. Registered only when <code>PROMETHEUS_ENABLED=true</code> (the default).</p>
+<hr />
+<h3 id="get-process-specific-metrics">Get Process-Specific Metrics<a class="headerlink" href="#get-process-specific-metrics" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /metrics/process</code></p>
+<p><strong>Description</strong>: Retrieves metrics for a specific tracked process including its process tree (children), system context, and aggregated totals.</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>pid</code> (integer, required): Process ID</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Metrics available for the process
+- <code>404 Not Found</code>: Process not tracked or no metrics collected</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="mf">1702640445123.456</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"myserver"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pid"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* system metrics */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"rapl"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* RAPL energy data */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"power"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* Tapo smart plug data */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"process"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"main_process"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"pid"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"comm"</span><span class="p">:</span><span class="w"> </span><span class="s2">"firefox"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"cpu_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">85.2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"memory_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1073741824</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"vsize_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">2147483648</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"utime_secs"</span><span class="p">:</span><span class="w"> </span><span class="mf">123.45</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"stime_secs"</span><span class="p">:</span><span class="w"> </span><span class="mf">12.34</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"num_threads"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"read_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1073741824</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"write_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">536870912</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"energy_joules"</span><span class="p">:</span><span class="w"> </span><span class="mf">35.1</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"children"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* child processes */</span><span class="w"> </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"cpu_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">100.5</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"memory_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1342177280</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"process_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"energy_joules"</span><span class="p">:</span><span class="w"> </span><span class="mf">43.3</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div></p>
+<hr />
+<h3 id="get-one-time-process-snapshot">Get One-Time Process Snapshot<a class="headerlink" href="#get-one-time-process-snapshot" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /metrics/process/snapshot</code></p>
+<p><strong>Description</strong>: Captures a one-time snapshot of process metrics without requiring continuous tracking. This endpoint is useful for ad-hoc queries, health checks, or when you need current process metrics without the overhead of persistent tracking. Creates a temporary tracker, collects metrics for the process tree, and returns the snapshot without storing any state.</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>pid</code> (integer, required): Process ID</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Snapshot captured successfully
+- <code>404 Not Found</code>: Process does not exist
+- <code>500 Internal Server Error</code>: Failed to capture metrics</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="mf">1702640445123.456</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"myserver"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pid"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"cpu_usage_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">25.5</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_used_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">8589934592</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_total_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">17179869184</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_usage_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">50.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"swap_used_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"swap_total_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">2147483648</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"rapl"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"package-0"</span><span class="p">:</span><span class="w"> </span><span class="mi">123456789012</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"core-0"</span><span class="p">:</span><span class="w"> </span><span class="mi">45678901234</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"power"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"current_power_watts"</span><span class="p">:</span><span class="w"> </span><span class="mf">45.234</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"today_energy_wh"</span><span class="p">:</span><span class="w"> </span><span class="mf">1234.5</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"device_on"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"process"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"pid"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"parent_pid"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"comm"</span><span class="p">:</span><span class="w"> </span><span class="s2">"python3"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"cpu_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">45.2</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"memory_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">536870912</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"vmem_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1073741824</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"cpu_times"</span><span class="p">:</span><span class="w"> </span><span class="mi">12345</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"num_threads"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"read_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">104857600</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"write_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">52428800</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"energy_joules"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"cpu_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">45.2</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">536870912</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"vsize_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">1073741824</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"cpu_times"</span><span class="p">:</span><span class="w"> </span><span class="mi">12345</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"num_threads"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"read_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">104857600</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"write_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">52428800</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"process_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"energy_joules"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"cumulative_energy_joules"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Key Differences from <code>/metrics/process</code></strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th><code>/metrics/process</code></th>
+<th><code>/metrics/process/snapshot</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Requires tracking</strong></td>
+<td>✓ Yes (via <code>/track/start</code>)</td>
+<td>✗ No</td>
+</tr>
+<tr>
+<td><strong>State persistence</strong></td>
+<td>✓ Stored in memory</td>
+<td>✗ One-time only</td>
+</tr>
+<tr>
+<td><strong>Historical data</strong></td>
+<td>✓ Accumulated over time</td>
+<td>✗ Not stored</td>
+</tr>
+<tr>
+<td><strong>Energy metrics</strong></td>
+<td>✓ Can include RAPL/power</td>
+<td>✓ Includes current RAPL/power</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>Fast (cached)</td>
+<td>Slower (fresh collection)</td>
+</tr>
+<tr>
+<td><strong>Use case</strong></td>
+<td>Continuous monitoring</td>
+<td>Ad-hoc queries</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Notes</strong>:
+- Does not add the process to the tracking list
+- <strong>RAPL metrics</strong> are collected fresh on each request (requires root privileges)
+- <strong>Smart plug power metrics</strong> are collected fresh on each request (network API call, adds ~100-500ms latency)
+- Energy values in <code>process</code> array will be 0.0 since there's no baseline measurement for delta calculation
+- Process must be running at the time of the request
+- Includes the complete process tree (parent + all children)
+- Each request performs a fresh metrics collection including power data
+- Ideal for scripts, health checks, or one-off process inspections
+- Uses the same RAPL and Tapo configuration as the main collector
+- <strong>Performance note</strong>: Slower than <code>/metrics/process</code> due to fresh data collection, especially with smart plug enabled</p>
+<p><strong>Examples</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Get a quick snapshot of a running process</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process/snapshot?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Check memory usage without tracking</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process/snapshot?pid=</span><span class="k">$(</span>pgrep<span class="w"> </span>python3<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span><span class="s1">'.total.memory_bytes / 1024 / 1024 | floor'</span>
+
+<span class="c1"># Inspect process tree with power metrics</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process/snapshot?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span><span class="s1">'{process_count: .total.process_count, total_cpu: .total.cpu_percent, power_watts: .power.current_power_watts}'</span>
+
+<span class="c1"># Monitor a short-lived process</span>
+<span class="nv">PID</span><span class="o">=</span><span class="k">$(</span>pgrep<span class="w"> </span>my_script<span class="k">)</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process/snapshot?pid=</span><span class="nv">$PID</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>&gt;<span class="w"> </span>snapshot.json
+</code></pre></div></p>
+<hr />
+<h3 id="get-one-time-system-snapshot">Get One-Time System Snapshot<a class="headerlink" href="#get-one-time-system-snapshot" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /metrics/system/snapshot</code></p>
+<p><strong>Description</strong>: Captures a one-time snapshot of system metrics without any process-specific data. This endpoint is similar to <code>/metrics/system</code> but always collects fresh data and doesn't require the main collector to be running. Useful for ad-hoc system monitoring, health checks, or integrating with external monitoring tools.</p>
+<p><strong>Input</strong>: None</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Always returns successfully</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="mf">1702640445123.456</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"myserver"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"cpu_usage_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">25.5</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_used_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">8589934592</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_total_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">17179869184</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"memory_usage_percent"</span><span class="p">:</span><span class="w"> </span><span class="mf">50.0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"swap_used_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"swap_total_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">2147483648</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"rapl"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"package-0"</span><span class="p">:</span><span class="w"> </span><span class="mi">123456789012</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"core-0"</span><span class="p">:</span><span class="w"> </span><span class="mi">45678901234</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"uncore-0"</span><span class="p">:</span><span class="w"> </span><span class="mi">12345678901</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"dram-0"</span><span class="p">:</span><span class="w"> </span><span class="mi">9876543210</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"gpu"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NVIDIA GeForce RTX 3090"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"index"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"utilization_percent"</span><span class="p">:</span><span class="w"> </span><span class="mi">85</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"memory_used_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">12884901888</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"memory_total_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">25769803776</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"temperature_celsius"</span><span class="p">:</span><span class="w"> </span><span class="mi">72</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"power_usage_watts"</span><span class="p">:</span><span class="w"> </span><span class="mf">350.5</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"power_limit_watts"</span><span class="p">:</span><span class="w"> </span><span class="mf">400.0</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"power"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"current_power_watts"</span><span class="p">:</span><span class="w"> </span><span class="mf">45.234</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"today_energy_wh"</span><span class="p">:</span><span class="w"> </span><span class="mf">1234.5</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"device_on"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Key Differences from <code>/metrics/system</code></strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th><code>/metrics/system</code></th>
+<th><code>/metrics/system/snapshot</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Requires collector running</strong></td>
+<td>✓ Yes</td>
+<td>✗ No</td>
+</tr>
+<tr>
+<td><strong>State persistence</strong></td>
+<td>✓ Cached from last collection</td>
+<td>✗ Fresh data each time</td>
+</tr>
+<tr>
+<td><strong>Performance</strong></td>
+<td>Fast (cached)</td>
+<td>Slower (fresh collection)</td>
+</tr>
+<tr>
+<td><strong>Always up-to-date</strong></td>
+<td>✗ Delayed by collection interval</td>
+<td>✓ Collected on-demand</td>
+</tr>
+<tr>
+<td><strong>Use case</strong></td>
+<td>Regular monitoring</td>
+<td>Ad-hoc queries</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Notes</strong>:
+- Always collects fresh data on each request
+- <strong>RAPL metrics</strong> are collected fresh (requires root privileges)
+- <strong>GPU metrics</strong> are collected fresh (requires NVIDIA GPU and proper drivers)
+- <strong>Smart plug power metrics</strong> are collected fresh (network API call, adds ~100-500ms latency)
+- No process data included - purely system-level metrics
+- Each request performs a complete system refresh
+- Ideal for external monitoring integrations, scripts, or periodic health checks
+- Uses the same RAPL, GPU, and Tapo configuration as the main collector
+- <strong>Performance note</strong>: Slower than <code>/metrics/system</code> due to fresh data collection, especially with smart plug enabled</p>
+<p><strong>Examples</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Get current system metrics</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/system/snapshot"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Check CPU usage</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/system/snapshot"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span><span class="s1">'.system.cpu_usage_percent'</span>
+
+<span class="c1"># Monitor memory usage</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/system/snapshot"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span><span class="s1">'{memory_used_gb: (.system.memory_used_bytes / 1024 / 1024 / 1024 | floor), memory_percent: .system.memory_usage_percent}'</span>
+
+<span class="c1"># Get current power consumption</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/system/snapshot"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span><span class="s1">'{power_watts: .power.current_power_watts, rapl_package: .rapl["package-0"]}'</span>
+
+<span class="c1"># Export to monitoring system (Prometheus-style)</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/system/snapshot"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'"cpu_usage \(.system.cpu_usage_percent)\nmemory_usage \(.system.memory_usage_percent)"'</span>
+</code></pre></div></p>
+<h2 id="versioned-api-endpoints">Versioned API Endpoints<a class="headerlink" href="#versioned-api-endpoints" title="Permanent link">&para;</a></h2>
+<h3 id="get-node-identity">Get Node Identity<a class="headerlink" href="#get-node-identity" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /v1/identity</code></p>
+<p><strong>Description</strong>: Returns the resolved node identity (<code>host_id</code>, <code>boot_id</code>, <code>kubernetes_node</code>, <code>hostname</code>, <code>meter_id</code>) with the node-&gt;plug mapping and its version, plus §6.1 validation diagnostics. Used by the Dask/Kubernetes attribution plan Phase 1.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/v1/identity"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div>
+<p>Example response:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"node"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"host_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"42375319ded94a9092259e7c7a11bc2d"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"boot_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a75cd74b-22e5-4d49-9a76-26d434c7984d"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"kubernetes_node"</span><span class="p">:</span><span class="w"> </span><span class="s2">"optiplex-02"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"optiplex-02"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"meter_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.10.112"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"meter"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"meter_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.10.112"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"config_map"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"wall_available"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"reason"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"mapping"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"config_map"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"node"</span><span class="p">:</span><span class="w"> </span><span class="s2">"optiplex-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"meter_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.10.120"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"node"</span><span class="p">:</span><span class="w"> </span><span class="s2">"optiplex-02"</span><span class="p">,</span><span class="w"> </span><span class="nt">"meter_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.10.112"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nt">"node"</span><span class="p">:</span><span class="w"> </span><span class="s2">"optiplex-03"</span><span class="p">,</span><span class="w"> </span><span class="nt">"meter_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.10.121"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"validation"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"ok"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">    </span><span class="nt">"warnings"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">    </span><span class="nt">"errors"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Validation follows the plan's ground rules on host authority and missing evidence (<code>docs/development/PLAN.md</code>): two nodes mapping to one single-node meter, ambiguous meters, and hostname/meter mismatch are reported as errors; a missing/unreachable plug means wall energy is unavailable, never zero.</p>
+<h3 id="get-node-capabilities">Get Node Capabilities<a class="headerlink" href="#get-node-capabilities" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /v1/capabilities</code></p>
+<p><strong>Description</strong>: Per-node hardware/plug/GPU capability audit (plan, contract-correctness work package). Probes RAPL domains, perf sources, smart plug reachability, and GPU presence.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/v1/capabilities"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div>
+<h3 id="workflow-sessions">Workflow Sessions<a class="headerlink" href="#workflow-sessions" title="Permanent link">&para;</a></h3>
+<p>Node-local durable workflow sessions with idempotent start/end. This is the direct single-node entry point (used by <code>scripts/run_workflow_e2e.sh</code>); multi-node workflows are driven by the master over the control plane, which reaches the same session code. Sessions persist as one JSON file per workflow under <code>WORKFLOW_SESSION_DIR</code> (default <code>./workflow_sessions</code>) and survive daemon restart.</p>
+<h4 id="start-a-workflow-session">Start a workflow session<a class="headerlink" href="#start-a-workflow-session" title="Permanent link">&para;</a></h4>
+<p><strong>Endpoint</strong>: <code>PUT /v1/workflows/{workflow_id}</code></p>
+<p><strong>Description</strong>: Start (or idempotently re-return) a workflow session. A start retry with the same <code>selection</code>, <code>cpu_attribution_policy</code> and DRAM policy returns the existing session; a conflicting selection/policy returns <code>409</code>; a completed workflow cannot be restarted (<code>409</code>).</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"http://localhost:8080/v1/workflows/wf-uuid"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
+<span class="s1">    "selection": {</span>
+<span class="s1">      "kubernetes_namespace": "geobench-wf-uuid",</span>
+<span class="s1">      "label_selector": {</span>
+<span class="s1">        "pstracker.io/workflow-id": "wf-uuid",</span>
+<span class="s1">        "pstracker.io/dask-role": "worker"</span>
+<span class="s1">      }</span>
+<span class="s1">    },</span>
+<span class="s1">    "cpu_attribution_policy": "core_cpu_model_pp0_v1",</span>
+<span class="s1">    "history": { "enabled": true, "include_timeline": true }</span>
+<span class="s1">  }'</span>
+</code></pre></div>
+<p><code>history.include_timeline</code> (default <code>false</code>) additionally captures a detailed timeline in the node's shared bounded in-memory evidence log. The timeline is one sequence of attribution intervals (1 s by default), one row per interval, holding the already-differenced evidence the allocator used and the resulting allocation; see <a href="#timeline-format">Timeline format</a>. A <code>models</code> header carries the CPU and DRAM model coefficients used. Samples are not embedded in the workflow report. The report carries a summary (<code>point_count</code>, <code>coverage</code>, <code>truncated</code>, <code>series</code>) and a per-node master <code>download_reference</code>. Once the report is ready, clients can download each timeline from the master, which relays bounded chunks from that node without storing history. The benchmark Tier 2 client does this automatically with <code>--include-timeline</code>, saving compressed files beside its profile and recording relative <code>file_reference</code> paths in its workflow report and profile. Memory is bounded by <code>WORKFLOW_EVIDENCE_MAX_ENTRIES</code> (default <code>20000</code>) and <code>WORKFLOW_EVIDENCE_MAX_BYTES</code> (default <code>67108864</code>). Entries evicted from memory are spilled to an append-only file (<code>evidence-&lt;pid&gt;-&lt;ms&gt;.ndjson</code> in <code>WORKFLOW_SESSION_DIR</code>) instead of dropped, so a long workflow keeps its whole timeline; the spill is capped by <code>WORKFLOW_TIMELINE_MAX_BYTES</code> (default <code>268435456</code>, <code>0</code> disables it) and files older than <code>WORKFLOW_TIMELINE_TTL_HOURS</code> (default <code>168</code>) are removed at startup. Once the spill is full or unwritable, or when it is disabled, the oldest evidence is dropped and reported through <code>truncated</code>/<code>coverage</code>, never as zero; the workflow ledger is unaffected either way. The control-plane export streams the timeline to disk chunk by chunk; the local <code>GET /v1/workflows/{id}/history</code> response is built in memory, so prefer the export for very long workflows.</p>
+<h5 id="timeline-format">Timeline format<a class="headerlink" href="#timeline-format" title="Permanent link">&para;</a></h5>
+<p><code>timeline</code> holds <code>models</code>, <code>topology</code> (<code>[{cpu_id, socket_id, core_id}]</code>: logical CPU to core to socket) and <code>intervals</code>. Every counter in an interval is a delta over that interval, never a cumulative reading. Values are exported with limited precision: event counters as integers, energy to a microjoule, seconds and watts to a thousandth, CPU percentages to a hundredth and memory percentages to a thousandth. Unavailable evidence is omitted, never zero; a counter reset or gap invalidates the affected CPU's window, and that CPU carries <code>invalid: true</code> and no counters.</p>
+<p>Each <code>intervals[]</code> row has:</p>
+<ul>
+<li><code>started_at_ns</code>, <code>ended_at_ns</code>: wall-clock anchored interval bounds.</li>
+<li><code>cpus</code>: one object per logical CPU, <code>{cpu_id, busy_s, aperf, mperf, tsc, cache_refs, cache_misses, c3, c6, c7, invalid?}</code>. <code>busy_s</code> is the CPU's non-idle seconds; <code>cache_refs</code> and <code>cache_misses</code> are multiplex-scaled.</li>
+<li><code>sockets</code>: <code>{socket_id, rapl_core_uj, rapl_dram_uj, imc_reads, imc_writes}</code> deltas.</li>
+<li><code>owners</code>: one object per owner charged in the interval, <code>{id, owner_type, cpu_core_j, dram_j, processes}</code>. <code>cpu_core_j</code> and <code>dram_j</code> are the energy attributed to the owner (omitted when that domain had no valid allocation, never zero-filled). <code>processes</code> holds the PIDs charged to the owner, <code>{pid, ppid, comm, run_s, cpu_s, cpu_pct, memory_bytes, mem_pct, read_bytes, write_bytes}</code>: <code>run_s</code> is the PID's runtime in the interval and <code>cpu_s</code> is <code>[{cpu_id, secs}, ...]</code>, where it ran (what the allocator split with); <code>cpu_pct</code> is derived from that runtime (<code>run_s</code> over the interval length, a percent of one core, so it can exceed 100) and comes from the same sampler as <code>others.cpu_pct</code>; <code>memory_bytes</code> is the last reading in the interval and <code>mem_pct</code> its share of the host's total memory; <code>read_bytes</code> / <code>write_bytes</code> are the disk bytes it moved, summed over the interval's ticks. The reading fields are omitted for a PID that had already exited. A PID listed by several owners (the daemon's default <code>pid-N</code> owner and the workflow's) appears once, under the first owner in the allocator's order; owners that were charged nothing and ran nothing are not listed. For container and pod owners the energy is the owner's, not a single process's. Network activity is not collected.</li>
+<li><code>others</code>: what no owner accounts for. <code>cpu_s</code> is the busy time left after the owners' runtime (clamped per CPU, because the sampler's thread-level CPU time and <code>/proc/stat</code> ticks are taken separately and can differ by a few hundredths of a second), <code>cpu_pct</code> is <code>cpu_s</code> over the interval length as a percent of one core, the unit of each process's <code>cpu_pct</code>, so the processes' <code>cpu_pct</code> plus <code>others.cpu_pct</code> add up to the busy CPU, plus any seconds the sampler credited to a CPU beyond its <code>busy_s</code> (the same skew as above). <code>memory_bytes</code> is the host's used memory at the last tick minus the owners' resident memory, so it also includes the kernel and pages the owners share; <code>mem_pct</code> is that over the host's total memory. Keys are omitted when their evidence is unavailable.</li>
+<li>The allocation: <code>measured_pp0_j</code>, <code>energy_source</code>, <code>predicted_pp0_j</code>, <code>non_workflow_pp0_j</code>, <code>system_shared_pp0_j</code>, <code>applied_policy</code>, <code>fallback_reason</code>, and <code>dram</code> (<code>measured_dram_j</code>, <code>non_workflow_dram_j</code>, <code>system_shared_dram_j</code>) when it had valid evidence. The conserved CPU budget of the interval is <code>sum(owners[].cpu_core_j) + non_workflow_pp0_j + system_shared_pp0_j</code> (it equals <code>measured_pp0_j</code> for a measured interval, and <code>predicted_pp0_j</code> for a model-estimated one); the policy names the allocation tier.</li>
+<li><code>wall</code>: smart-plug energy of the interval (<code>energy_j</code>), <code>samples</code> and <code>mean_power_w</code> of the readings inside it, the signed <code>residual_j</code> with the <code>residual_domains</code> it subtracted, and the idle baseline / active residual fields.</li>
+</ul>
+<p><code>point_count</code> is the number of interval rows, <code>sample_period_ms</code> is the median interval length and <code>coverage</code> is the fraction of the workflow window the rows cover. A window allocated as a single period has one row without <code>cpus</code>, <code>sockets</code>, <code>others</code> or per-owner <code>processes</code>.</p>
+<p>Multiple concurrent workflows share one log: system-level samples are collected once by the node and each workflow indexes only its own window, so capture cost does not multiply with the number of active workflows.</p>
+<h4 id="end-a-workflow-session">End a workflow session<a class="headerlink" href="#end-a-workflow-session" title="Permanent link">&para;</a></h4>
+<p><strong>Endpoint</strong>: <code>POST /v1/workflows/{workflow_id}/end</code></p>
+<p><strong>Description</strong>: End a workflow session and return the persisted compact node result. Repeated end requests return the byte-equivalent persisted output; a wrong <code>session_id</code> is <code>409</code>; an unknown workflow is <code>404</code>.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/v1/workflows/wf-uuid/end"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"session_id": "opaque-id", "request_id": "idempotency-id"}'</span>
+</code></pre></div>
+<h4 id="introspect-a-workflow-session-diagnostic">Introspect a workflow session (diagnostic)<a class="headerlink" href="#introspect-a-workflow-session-diagnostic" title="Permanent link">&para;</a></h4>
+<p><strong>Endpoint</strong>: <code>GET /v1/workflows/{workflow_id}</code></p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/v1/workflows/wf-uuid"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div>
+<h4 id="fetch-the-workflow-timeline">Fetch the workflow timeline<a class="headerlink" href="#fetch-the-workflow-timeline" title="Permanent link">&para;</a></h4>
+<p><strong>Endpoint</strong>: <code>GET /v1/workflows/{workflow_id}/history</code></p>
+<p><strong>Description</strong>: Materializes the node-local detailed timeline for a session that requested <code>history.include_timeline</code> and serves it while the evidence is still resident. Returns <code>404</code> for an unknown workflow; a known workflow that did not request a timeline (or whose window is no longer retained) returns the summary with <code>timeline: null</code> and a <code>note</code> (<code>timeline_not_requested</code>, <code>history_window_unavailable</code>, or <code>no_retained_evidence</code>). Timestamps are wall-clock anchored to the session start, so no per-host monotonic values are exposed. Missing evidence is <code>null</code> or omitted, never zero-filled.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/v1/workflows/wf-uuid/history"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div>
+<h4 id="phase-markers">Phase markers<a class="headerlink" href="#phase-markers" title="Permanent link">&para;</a></h4>
+<p><strong>Endpoint</strong>: <code>POST /v1/workflows/{workflow_id}/phases</code></p>
+<p><strong>Description</strong>: Lets the workflow's program mark named phases while the workflow is active. Body: <code>{"event": "begin" | "end" | "map", "name": "&lt;1-256 chars&gt;"}</code> plus optional <code>group</code> (on <code>begin</code>: a parallel task of that group, e.g. a Dask task prefix), <code>tid</code> (required for <code>map</code>: the OS thread running the task) and <code>at_ns</code> (the sender's wall-clock ns of the event, used instead of the arrival time when it is 0-30 s old). The node stamps each marker on arrival (or at <code>at_ns</code> when given and recent); an <code>end</code> closes the most recent open span of that name, and spans still open at workflow end are closed there. Returns <code>204</code>; <code>404</code> for an unknown workflow, <code>409</code> when it is not active or did not request <code>history.include_timeline</code> (markers could never reach a report, so none are stored), <code>400</code> for a bad name. When the workflow was started with <code>history.include_timeline</code>, the end of the workflow subdivides the workflow-owned owners' per-interval energy over the spans and <code>GET .../history</code> returns <code>timeline.phases</code> (see <code>PHASE_MARKERS.md</code>). Python: set <code>PSTRACKER_PHASE_URL</code> and use <code>pstracker_dask.phase</code> (<code>pstracker-dask/</code>).</p>
+<p>With a node started with <code>--profile</code> (build <code>--features ebpf</code>, root), the same history also carries <code>timeline.profile</code> for the workflow's pids (see <code>CODE_PROFILE.md</code>). Both appear in the report summary's <code>series</code> as <code>phases</code> / <code>profile</code>, and a compact form (phases, top functions/stacks/threads) is returned in the node result as <code>nodes[].code</code>, with a cluster roll-up in <code>cluster_totals.code</code> (see <code>PHASE_MARKERS.md</code>). The full lists stay node-local.</p>
+<h2 id="master-control-and-workflow-api">Master Control and Workflow API<a class="headerlink" href="#master-control-and-workflow-api" title="Permanent link">&para;</a></h2>
+<p>The pstracker-master exposes a workflow API plus the daemon control endpoint. Workflow orchestration is dispatched to enrolled nodes over the outbound control-plane WebSocket described in <code>ARCHITECTURE.md</code> §3.2; the master never opens inbound connections to a daemon.</p>
+<h3 id="configuration_1">Configuration<a class="headerlink" href="#configuration_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MASTER_HTTP_HOST</code></td>
+<td><code>0.0.0.0</code></td>
+<td>HTTP server bind address</td>
+</tr>
+<tr>
+<td><code>MASTER_HTTP_PORT</code></td>
+<td><code>9090</code></td>
+<td>HTTP server port</td>
+</tr>
+<tr>
+<td><code>MASTER_DB_PATH</code></td>
+<td><code>./pstracker_master.db</code></td>
+<td>SQLite database path</td>
+</tr>
+<tr>
+<td><code>MASTER_ENROLLMENT_FILE</code></td>
+<td>—</td>
+<td>Enrollment JSON file (preferred)</td>
+</tr>
+<tr>
+<td><code>MASTER_ENROLLMENT</code></td>
+<td>—</td>
+<td>Inline enrollment JSON (tests)</td>
+</tr>
+<tr>
+<td><code>MASTER_START_LEAD_MS</code></td>
+<td><code>2000</code></td>
+<td>Start-boundary lead time</td>
+</tr>
+<tr>
+<td><code>MASTER_END_LEAD_MS</code></td>
+<td><code>2000</code></td>
+<td>End-boundary lead time</td>
+</tr>
+<tr>
+<td><code>MASTER_COMMAND_TIMEOUT_MS</code></td>
+<td><code>10000</code></td>
+<td>Per-command dispatch timeout</td>
+</tr>
+<tr>
+<td><code>MASTER_FINALIZATION_TIMEOUT_MS</code></td>
+<td><code>60000</code></td>
+<td>Wait for node results before finalizing a partial report</td>
+</tr>
+<tr>
+<td><code>MASTER_HEARTBEAT_TIMEOUT_MS</code></td>
+<td><code>30000</code></td>
+<td>Daemon heartbeat timeout</td>
+</tr>
+<tr>
+<td><code>MASTER_MAX_WORKFLOW_DURATION_MS</code></td>
+<td><code>86400000</code></td>
+<td>Workflow duration safety cap</td>
+</tr>
+</tbody>
+</table>
+<p>Enrollment JSON shape:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"optiplex-01"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"host_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"42375319ded94a9092259e7c7a11bc2d"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"optiplex-01"</span><span class="p">,</span><span class="w"> </span><span class="nt">"token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"shared-secret"</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="create-a-workflow">Create a workflow<a class="headerlink" href="#create-a-workflow" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>POST /v1/workflows</code></p>
+<p><strong>Description</strong>: Creates a workflow and schedules a prepared start on each member node. An empty <code>expected_nodes</code> selects every enrolled node; a non-empty list must name enrolled nodes only. <code>cpu_attribution_policy</code> is <code>core_cpu_model_pp0_v1</code> (model, falling back to runtime share) or <code>runtime_share_pp0_v1</code>. The optional <code>dram_attribution_policy</code> is <code>dram_miss_weighted_runtime_v1</code>, <code>dram_runtime_share_v1</code> or <code>dram_memory_usage_v1</code>; when absent each node uses its configured DRAM method.</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:9090/v1/workflows"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{</span>
+<span class="s1">    "workflow_id": "wf-uuid",</span>
+<span class="s1">    "name": "demo",</span>
+<span class="s1">    "expected_nodes": [],</span>
+<span class="s1">    "selection": { "kubernetes_namespace": "geobench-wf-uuid", "label_selector": {} },</span>
+<span class="s1">    "cpu_attribution_policy": "core_cpu_model_pp0_v1",</span>
+<span class="s1">    "history": { "enabled": false }</span>
+<span class="s1">  }'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div>
+<h3 id="get-a-workflow">Get a workflow<a class="headerlink" href="#get-a-workflow" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /v1/workflows/{workflow_id}</code></p>
+<p><strong>Description</strong>: Reports workflow status and node membership.</p>
+<h3 id="end-a-workflow">End a workflow<a class="headerlink" href="#end-a-workflow" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>POST /v1/workflows/{workflow_id}/end</code></p>
+<p><strong>Description</strong>: Schedules the end boundary on each member node and returns <code>202</code> immediately with <code>end_at_ns</code> and <code>finalize_deadline_ns</code>. The report is finalized asynchronously once every started node delivers its result, or as partial when <code>MASTER_FINALIZATION_TIMEOUT_MS</code> expires; poll <code>GET /v1/workflows/{workflow_id}/report</code>. Ending an already completed workflow returns <code>200</code>.</p>
+<p>Master errors are JSON <code>{"error": "..."}</code> with <code>400</code> (invalid request or membership), <code>404</code> (unknown workflow), <code>409</code> (workflow state does not allow the operation, or duplicate <code>workflow_id</code>), <code>503</code> (no member node could prepare/start, or a node is unreachable for a timeline download), or <code>500</code> (storage failure).</p>
+<h3 id="fetch-the-workflow-report">Fetch the workflow report<a class="headerlink" href="#fetch-the-workflow-report" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /v1/workflows/{workflow_id}/report</code></p>
+<p><strong>Description</strong>: Returns the aggregated <code>pstracker.workflow-report.v4</code> document, including one entry per enrolled node. While the workflow is still ending it returns <code>202</code> with the workflow status; a workflow that failed without producing a report returns <code>409</code> with its status.</p>
+<p>The v4 <code>nodes[].components.cpu_core</code> and <code>.dram</code> objects contain conserved numeric node totals and <code>sockets[]</code> rows. Each socket row has <code>socket_id</code>, the conserved joule fields (<code>total_energy_j</code>, <code>attributed_energy_j</code>, <code>non_workflow_j</code>, <code>system_shared_j</code>; <code>non_workflow_j</code> is omitted when 0, which is also how reports written before it existed read), its applied <code>allocation_policy</code>, <code>energy_source</code> (<code>measured_rapl_cpu_core</code>, <code>measured_rapl_dram</code>, or <code>model_estimated</code>), and an optional <code>fallback_reason</code>. <code>unavailable_sockets[]</code> carries socket IDs and reasons when no valid measured or estimated budget exists; it has no joules. Node totals have no source or policy because sockets may differ. The master validates socket reconciliation before summing node-produced allocations.</p>
+<p><code>nodes[].process_energy[]</code> is the energy attributed to each workflow-owned process on that node: <code>pid</code>, optional <code>comm</code> and <code>starttime</code>, and optional <code>cpu_core_j</code> and <code>dram_j</code> (absent when that domain has no valid allocation, never zero). Each process is its own owner on the node (<code>workflow-&lt;id&gt;/pid-&lt;pid&gt;</code>), so the <code>cpu_core_j</code> values sum to <code>components.cpu_core.attributed_energy_j</code> and the <code>dram_j</code> values to <code>components.dram.attributed_energy_j</code>. The master passes the list through and does not recompute it.</p>
+<p><code>nodes[].pod_energy[]</code> is the same projection for a Kubernetes selection: one row per workflow-owned pod (<code>uid</code>, <code>namespace</code>, <code>name</code>, optional <code>cpu_core_j</code> and <code>dram_j</code>, absent when that domain has no valid allocation, never zero). A pod is one owner (<code>pod-&lt;uid&gt;</code>) on the node, so its values sum to <code>components.cpu_core.attributed_energy_j</code> and <code>components.dram.attributed_energy_j</code>; pods the selection does not own (other namespaces, the Dask scheduler, unlabeled neighbors) stay in <code>system_shared</code>. The master passes the list through and drops a value when it rejects that domain's ledger. A node refuses (<code>409 CONFLICT</code>) to start a pod selection unless <code>collector.include_k8s_pods = true</code> and <code>NODE_NAME</code> is set, since without them every pod would silently land in <code>system_shared</code>.</p>
+<p>A pod is workflow-owned only when it carries <code>pstracker.io/dask-role=worker</code> and a <code>pstracker.io/workflow-id</code> label, sits in the selection's <code>kubernetes_namespace</code>, and matches every <code>label_selector</code> entry exactly. Whoever deploys the pods sets those labels (pstracker never does); a pod without them stays in <code>system_shared</code>. Each node daemon sees only the pods scheduled on its own node, so a node that hosts none of the workflow's pods reports them as unowned, not as an error.</p>
+<p><code>nodes[].ownership_flags[]</code> lists the node's ownership diagnostics for the selection and is absent when ownership resolved cleanly: <code>missing_workflow_label</code> (nothing matched: check the labels and namespace), <code>pod_unresolved</code> (a matched pod had no live cgroup or PID at the end, for example it was deleted during the window; its energy before that is still in <code>pod_energy</code>), <code>cgroup_gap</code>, <code>k8s_api_down_used_cache</code>, <code>missing_workflow_process</code>, <code>process_unresolved</code>. A workflow whose selection matched nothing still completes, with all energy in <code>system_shared</code>, so check this list.</p>
+<p>Concurrent workflows need disjoint pods. A node refuses to start (prepare <code>InvalidArgument</code>, start <code>409</code>) a pod selection that matches a pod another active workflow already owns, because the pod's energy could not be split between them. Sequential workflows may reuse pods. Only pods the node already knows at start are checked; a pod created later that two selections both match is credited in full to each.</p>
+<p><code>nodes[].components.wall</code> is the node's smart-plug energy: <code>total_energy_j</code>, <code>source</code>, <code>boundary</code>, <code>quality</code>, and the signed <code>residual_j</code> (<code>wall - measured budgets</code>) with the measured <code>residual_domains</code> it subtracted (or <code>residual_unavailable_reason</code>). When the host bundle carries an accepted idle baseline and the window's measured domains match it, the component also has <code>idle_baseline</code> (<code>energy_j</code>, <code>ci_j</code> as <code>[lo, hi]</code>, <code>domains</code>, <code>profiled_at</code>, and the optional informational <code>idle_total_j</code>), the signed <code>active_residual_j</code> = <code>total_energy_j - (measured budgets + idle baseline)</code> and <code>active_residual_status</code> (<code>within_noise</code> when the residual is at most the baseline's half-width, a negative residual included; <code>active</code> above it; reports that carry the earlier <code>baseline_violation</code> read as <code>within_noise</code>) and, for an <code>active</code> residual with Tier 1 dynamic energy to weight by, the experimental <code>active_residual_division</code> (<code>method</code> <code>active_residual_dynamic_share_v1</code>, <code>workflow_j</code>, <code>non_workflow_j</code>, summing to <code>active_residual_j</code>; computed per workflow window, not in the timeline). When the bundle's disk model and the workflow's cgroup I/O allow it, the division also carries <code>explained</code> (<code>method</code> <code>active_residual_disk_io_share_v1</code>, the modelled <code>device</code> as <code>major:minor</code>, the explained <code>workflow_j</code> and <code>non_workflow_j</code>, the <code>unexplained_workflow_j</code> and <code>unexplained_non_workflow_j</code> that <code>method</code> divides, <code>capped</code>, <code>intervals_used</code>, <code>intervals_skipped</code>, <code>shares_clamped</code>), each side's two parts summing to its total; otherwise <code>explained_unavailable_reason</code> names why. The idle baseline is <code>system_shared</code> and is not divided among workflows. Otherwise <code>idle_baseline_unavailable_reason</code> is one of <code>baseline_absent</code>, <code>baseline_not_accepted</code>, <code>baseline_domain_mismatch</code>, <code>no_wall_power</code> (or <code>invalid_idle_baseline</code> when the master rejected the node's baseline). All of these fields are optional and absent, never zero, when unavailable. <code>cluster_totals.coverage.idle_baseline_nodes</code> counts nodes that contributed a baseline (omitted when <code>0</code>); there is no cluster-level baseline or active residual. The history timeline's per-interval <code>wall</code> sample carries the same <code>idle_baseline</code>, <code>idle_baseline_unavailable_reason</code>, <code>active_residual_j</code> and <code>active_residual_status</code>. Reports written with the earlier names (<code>platform_floor</code>, <code>platform_dynamic_j</code>, <code>tier3</code>, <code>tier2_residual_j</code>, <code>tier3_nodes</code> and their siblings) are still read.</p>
+<h3 id="download-a-node-timeline">Download a node timeline<a class="headerlink" href="#download-a-node-timeline" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /v1/workflows/{workflow_id}/nodes/{node_key}/timeline</code></p>
+<p>Available only after finalization when <code>history.include_timeline</code> was requested and the node produced a result. Returns the node's history JSON through the control connection in bounded chunks. The master does not retain the timeline; an offline node or expired evidence makes this download unavailable. Save the response promptly after fetching the report.</p>
+<h3 id="list-connected-nodes">List connected nodes<a class="headerlink" href="#list-connected-nodes" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /v1/nodes</code></p>
+<p><strong>Description</strong>: Lists currently registered daemon connections (<code>node_key</code>, <code>host_id</code>, <code>hostname</code>, <code>connection_id</code>, <code>last_seen_ns</code>).</p>
+<h3 id="daemon-control-endpoint">Daemon control endpoint<a class="headerlink" href="#daemon-control-endpoint" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /v1/node-control</code> (WebSocket upgrade)</p>
+<p><strong>Description</strong>: Daemon-initiated control-plane socket. Requires the <code>pstracker.control.v1</code> subprotocol and <code>Authorization: Bearer &lt;enrollment token&gt;</code>. This endpoint is for daemons, not interactive clients.</p>
+<h2 id="historical-metrics-endpoints">Historical Metrics Endpoints<a class="headerlink" href="#historical-metrics-endpoints" title="Permanent link">&para;</a></h2>
+<h3 id="get-historical-system-metrics">Get Historical System Metrics<a class="headerlink" href="#get-historical-system-metrics" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /history/system</code></p>
+<p><strong>Description</strong>: Retrieves historical system metrics collected over time. Supports optional time range filtering to query specific periods. Returns an array of system metric snapshots ordered by timestamp.</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>start_time</code> (integer, optional): Start timestamp in milliseconds since Unix epoch (inclusive)
+  - <code>end_time</code> (integer, optional): End timestamp in milliseconds since Unix epoch (inclusive)</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Always returns successfully (empty array if no history or no matches)</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="mf">1702640445123.456</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"myserver"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* system metrics */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"rapl"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* RAPL energy */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"power"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* smart plug data */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="cm">/* ... more snapshots ... */</span>
+<span class="p">]</span>
+</code></pre></div></p>
+<p><strong>Notes</strong>:
+- Timestamps are in milliseconds since Unix epoch
+- Both <code>start_time</code> and <code>end_time</code> are inclusive
+- Omitting both parameters returns all historical data
+- Filtering is performed server-side for efficiency</p>
+<p><strong>Examples</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Get all system history</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/system"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Get system history for specific time range</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/system?start_time=1702640000000&amp;end_time=1702640500000"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Get system history after a specific time</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/system?start_time=1702640000000"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Get system history before a specific time</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/system?end_time=1702640500000"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div></p>
+<hr />
+<h3 id="get-historical-process-metrics">Get Historical Process Metrics<a class="headerlink" href="#get-historical-process-metrics" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /history/process</code></p>
+<p><strong>Description</strong>: Retrieves historical metrics for a specific process including all snapshots of the process tree over time. Supports time range filtering to analyze process behavior during specific periods (e.g., task execution windows).</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>pid</code> (integer, required): Process ID
+  - <code>start_time</code> (integer, optional): Start timestamp in milliseconds since Unix epoch (inclusive)
+  - <code>end_time</code> (integer, optional): End timestamp in milliseconds since Unix epoch (inclusive)</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: History available
+- <code>404 Not Found</code>: No history for this PID</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="mf">1702640445123.456</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"hostname"</span><span class="p">:</span><span class="w"> </span><span class="s2">"myserver"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"pid"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* system metrics */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"process"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* process tree metrics */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="cm">/* ... more snapshots ... */</span>
+<span class="p">]</span>
+</code></pre></div></p>
+<p><strong>Use Case - Dask Integration</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Record task start time</span>
+<span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">*</span> <span class="mi">1000</span>  <span class="c1"># Convert to milliseconds</span>
+
+<span class="c1"># ... task executes ...</span>
+
+<span class="c1"># Record task end time</span>
+<span class="n">end_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">*</span> <span class="mi">1000</span>
+
+<span class="c1"># Get metrics for just this task's time window</span>
+<span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"http://localhost:8080/history/process"</span><span class="p">,</span>
+    <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"pid"</span><span class="p">:</span> <span class="n">worker_pid</span><span class="p">,</span> <span class="s2">"start_time"</span><span class="p">:</span> <span class="n">start_time</span><span class="p">,</span> <span class="s2">"end_time"</span><span class="p">:</span> <span class="n">end_time</span><span class="p">}</span>
+<span class="p">)</span>
+<span class="n">task_metrics</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+</code></pre></div></p>
+<p><strong>Examples</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Get all process history</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/process?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Get process history for specific time range (e.g., task duration)</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/process?pid=1234&amp;start_time=1702640000000&amp;end_time=1702640500000"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Get process history after task started</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/process?pid=1234&amp;start_time=1702640000000"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div></p>
+<hr />
+<h3 id="get-all-historical-process-metrics">Get All Historical Process Metrics<a class="headerlink" href="#get-all-historical-process-metrics" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /history/processes</code></p>
+<p><strong>Description</strong>: Retrieves historical metrics for all tracked processes in a single request. Returns a map of PIDs to their respective snapshot arrays. Supports time range filtering.</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>start_time</code> (integer, optional): Start timestamp in milliseconds since Unix epoch (inclusive)
+  - <code>end_time</code> (integer, optional): End timestamp in milliseconds since Unix epoch (inclusive)</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Always returns successfully (empty object if no history)</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"1234"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="cm">/* process snapshot */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="cm">/* ... more snapshots ... */</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"5678"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="cm">/* process snapshot */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Examples</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Get all process history</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/processes"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Get all process history for specific time range</span>
+curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/processes?start_time=1702640000000&amp;end_time=1702640500000"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div></p>
+<hr />
+<h3 id="get-historical-storage-statistics">Get Historical Storage Statistics<a class="headerlink" href="#get-historical-storage-statistics" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>GET /history/stats</code></p>
+<p><strong>Description</strong>: Provides statistics about historical data storage including entry counts, memory usage estimates, buffer limits, and persistence configuration.</p>
+<p><strong>Input</strong>: None</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Always returns successfully</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"system_entries"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"process_entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"1234"</span><span class="p">:</span><span class="w"> </span><span class="mi">500</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"5678"</span><span class="p">:</span><span class="w"> </span><span class="mi">300</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"total_entries"</span><span class="p">:</span><span class="w"> </span><span class="mi">1800</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"estimated_memory_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">5242880</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"estimated_memory_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">5.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"max_entries_per_buffer"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"max_memory_mb"</span><span class="p">:</span><span class="w"> </span><span class="mf">10.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"auto_persist_enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"disk_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./historical_data"</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s2">"http://localhost:8080/history/stats"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+</code></pre></div></p>
+<h2 id="historical-data-management-endpoints">Historical Data Management Endpoints<a class="headerlink" href="#historical-data-management-endpoints" title="Permanent link">&para;</a></h2>
+<h3 id="clear-system-historical-data">Clear System Historical Data<a class="headerlink" href="#clear-system-historical-data" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>POST /history/system/clear</code></p>
+<p><strong>Description</strong>: Retrieves all system historical metrics and then clears them from memory. Returns the data before clearing, allowing for backup before removal.</p>
+<p><strong>Input</strong>: None</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Data retrieved and cleared successfully</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="cm">/* system snapshot */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="cm">/* ... all historical snapshots ... */</span>
+<span class="p">]</span>
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Save to file before clearing</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/history/system/clear"</span><span class="w"> </span>&gt;<span class="w"> </span>system_history.json
+</code></pre></div></p>
+<hr />
+<h3 id="clear-process-historical-data">Clear Process Historical Data<a class="headerlink" href="#clear-process-historical-data" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>POST /history/process/clear</code></p>
+<p><strong>Description</strong>: Retrieves historical metrics for a specific process and then clears them from memory. Returns the data before clearing.</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>pid</code> (integer, required): Process ID</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Data retrieved and cleared successfully
+- <code>404 Not Found</code>: No history for this PID</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="cm">/* process snapshot */</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="cm">/* ... all historical snapshots for this PID ... */</span>
+<span class="p">]</span>
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/history/process/clear?pid=1234"</span><span class="w"> </span>&gt;<span class="w"> </span>process_1234_history.json
+</code></pre></div></p>
+<hr />
+<h3 id="clear-all-historical-data">Clear All Historical Data<a class="headerlink" href="#clear-all-historical-data" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>POST /history/clear</code></p>
+<p><strong>Description</strong>: Retrieves and clears all historical data including system metrics and all process metrics. Returns a complete dump of all historical data with a count of total entries cleared.</p>
+<p><strong>Input</strong>: None</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: All data retrieved and cleared successfully</p>
+<p><strong>Output</strong>:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="cm">/* system snapshot */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"processes"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"1234"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* process snapshots */</span><span class="w"> </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"5678"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* process snapshots */</span><span class="w"> </span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"total_cleared"</span><span class="p">:</span><span class="w"> </span><span class="mi">1800</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Example</strong>:
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/history/clear"</span><span class="w"> </span>&gt;<span class="w"> </span>all_history.json
+</code></pre></div></p>
+<hr />
+<h3 id="persist-data-to-disk">Persist Data to Disk<a class="headerlink" href="#persist-data-to-disk" title="Permanent link">&para;</a></h3>
+<p><strong>Endpoint</strong>: <code>POST /history/persist</code></p>
+<p><strong>Description</strong>: Manually triggers persistence of historical data to disk as timestamped JSON files. Data remains in memory after persistence. Useful for creating backups without clearing data.</p>
+<p><strong>Input</strong>:
+- Query Parameters:
+  - <code>pid</code> (integer, optional): If specified, persist only this process's data. If omitted, persist all data (system and all processes).</p>
+<p><strong>Status</strong>:
+- <code>200 OK</code>: Data persisted successfully
+- <code>500 Internal Server Error</code>: Failed to persist (e.g., permission denied, disk full)</p>
+<p><strong>Output</strong> (Success):
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"success"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Persisted 3 files to disk"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"files"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"/path/to/historical_data/system_20231218_143045.json"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"/path/to/historical_data/process_1234_20231218_143045.json"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"/path/to/historical_data/process_5678_20231218_143045.json"</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Output</strong> (Error):
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"success"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Failed to persist to disk"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Permission denied"</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Notes</strong>:
+- Data is automatically persisted when memory thresholds are reached (if <code>HISTORICAL_AUTO_PERSIST=true</code>)
+- Manual persistence does not clear the in-memory data
+- Files are saved to the directory specified by <code>HISTORICAL_DISK_PATH</code>
+- File names include timestamp for uniqueness</p>
+<p><strong>Examples</strong>:
+<div class="highlight"><pre><span></span><code><span class="c1"># Persist all data</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/history/persist"</span>
+
+<span class="c1"># Persist specific process data</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/history/persist?pid=1234"</span>
+</code></pre></div></p>
+<h2 id="common-workflows">Common Workflows<a class="headerlink" href="#common-workflows" title="Permanent link">&para;</a></h2>
+<h3 id="quick-process-inspection-no-tracking-required">Quick Process Inspection (No Tracking Required)<a class="headerlink" href="#quick-process-inspection-no-tracking-required" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Get a quick snapshot of any running process</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process/snapshot?pid=</span><span class="k">$(</span>pgrep<span class="w"> </span>firefox<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Check memory usage of a specific process</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process/snapshot?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span><span class="s1">'.total.memory_bytes / (1024*1024*1024) | "\(. | floor) GB"'</span>
+
+<span class="c1"># Compare snapshots over time (manual sampling)</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process/snapshot?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span><span class="s1">'{timestamp, cpu: .total.cpu_percent, mem_mb: (.total.memory_bytes/1024/1024|floor)}'</span><span class="w"> </span>&gt;<span class="w"> </span>snapshot1.json
+sleep<span class="w"> </span><span class="m">5</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process/snapshot?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>jq<span class="w"> </span><span class="s1">'{timestamp, cpu: .total.cpu_percent, mem_mb: (.total.memory_bytes/1024/1024|floor)}'</span><span class="w"> </span>&gt;<span class="w"> </span>snapshot2.json
+</code></pre></div>
+<h3 id="monitor-multiple-processes">Monitor Multiple Processes<a class="headerlink" href="#monitor-multiple-processes" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Start daemon</span>
+./target/release/pstracker<span class="w"> </span><span class="p">&amp;</span>
+
+<span class="c1"># Track multiple processes</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/track/start?pid=</span><span class="k">$(</span>pgrep<span class="w"> </span>firefox<span class="k">)</span><span class="s2">"</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/track/start?pid=</span><span class="k">$(</span>pgrep<span class="w"> </span>chrome<span class="k">)</span><span class="s2">"</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/track/start?pid=</span><span class="k">$(</span>pgrep<span class="w"> </span>code<span class="k">)</span><span class="s2">"</span>
+
+<span class="c1"># Check what's being tracked</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/status"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.tracked_pids'</span>
+
+<span class="c1"># Get metrics for specific process</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/metrics/process?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.process.total'</span>
+</code></pre></div>
+<h3 id="collect-and-analyze-historical-data">Collect and Analyze Historical Data<a class="headerlink" href="#collect-and-analyze-historical-data" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Let data collect for some time</span>
+sleep<span class="w"> </span><span class="m">300</span>
+
+<span class="c1"># Check storage stats</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/history/stats"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq
+
+<span class="c1"># Retrieve historical data for analysis</span>
+curl<span class="w"> </span>-s<span class="w"> </span><span class="s2">"http://localhost:8080/history/process?pid=1234"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>&gt;<span class="w"> </span>data.json
+
+<span class="c1"># Clear data after retrieval to free memory</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/history/process/clear?pid=1234"</span><span class="w"> </span>&gt;<span class="w"> </span>backup.json
+</code></pre></div>
+<h3 id="continuous-monitoring">Continuous Monitoring<a class="headerlink" href="#continuous-monitoring" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Monitor system metrics in real-time</span>
+watch<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s1">'curl -s "http://localhost:8080/metrics/system" | jq "{cpu: .system.cpu_usage_percent, memory: .system.memory_usage_percent}"'</span>
+
+<span class="c1"># Monitor specific tracked process</span>
+watch<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s1">'curl -s "http://localhost:8080/metrics/process?pid=1234" | jq ".process.total | {cpu_percent, memory_mb: (.memory_bytes/1024/1024|floor)}"'</span>
+
+<span class="c1"># Monitor any process without tracking (useful for debugging)</span>
+watch<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="s1">'curl -s "http://localhost:8080/metrics/process/snapshot?pid=$(pgrep python3)" | jq ".total | {cpu_percent, memory_mb: (.memory_bytes/1024/1024|floor)}"'</span>
+</code></pre></div>
+<h3 id="data-backup-and-cleanup">Data Backup and Cleanup<a class="headerlink" href="#data-backup-and-cleanup" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Backup all historical data</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/history/clear"</span><span class="w"> </span>&gt;<span class="w"> </span>backup_<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d_%H%M%S<span class="k">)</span>.json
+
+<span class="c1"># Or persist to disk instead</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"http://localhost:8080/history/persist"</span>
+</code></pre></div>
+<h2 id="error-handling">Error Handling<a class="headerlink" href="#error-handling" title="Permanent link">&para;</a></h2>
+<p>All endpoints follow these conventions:</p>
+<ul>
+<li><strong>Success</strong>: HTTP 200 OK with appropriate JSON response</li>
+<li><strong>Not Found</strong>: HTTP 404 Not Found when resource doesn't exist</li>
+<li><strong>Bad Request</strong>: HTTP 400 Bad Request for invalid parameters</li>
+<li><strong>Server Error</strong>: HTTP 500 Internal Server Error for server-side issues</li>
+</ul>
+<p>Error responses include descriptive messages:
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"success"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Process with PID 1234 does not exist"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"pid"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"tracked_pids"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<h2 id="rate-limiting">Rate Limiting<a class="headerlink" href="#rate-limiting" title="Permanent link">&para;</a></h2>
+<p>Currently, there is no rate limiting implemented. Consider the collection interval (<code>COLLECTOR_INTERVAL_SECS</code>) when making frequent requests to avoid stale data.</p>
+<h2 id="security-considerations">Security Considerations<a class="headerlink" href="#security-considerations" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The HTTP server binds to <code>0.0.0.0</code> by default, making it accessible from any network interface</li>
+<li>No authentication is currently implemented</li>
+<li>For production use, consider:</li>
+<li>Binding to <code>127.0.0.1</code> for local-only access</li>
+<li>Using a reverse proxy with authentication</li>
+<li>Implementing firewall rules to restrict access</li>
+<li>Running behind a VPN or secure network</li>
+</ul>
+<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../">Home</a> - Overview and installation</li>
+<li><a href="../HISTORICAL_STORAGE/">HISTORICAL_STORAGE.md</a> - Historical storage details</li>
+<li><a href="../DASK_INTEGRATION/">DASK_INTEGRATION.md</a> - Dask integration guide</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../CONFIGURATION/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Configuration">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Configuration
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../REPORTING/" class="md-footer__link md-footer__link--next" aria-label="Next: Reporting">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Reporting
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

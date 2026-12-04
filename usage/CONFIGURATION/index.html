@@ -1,0 +1,1294 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Workflow energy measurement and attribution for Linux hosts">
+      
+      
+      
+        <link rel="canonical" href="https://pstracker.github.io/usage/CONFIGURATION/">
+      
+      
+        <link rel="prev" href="../..">
+      
+      
+        <link rel="next" href="../HTTP_API/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Configuration - pstracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#configuration-file" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pstracker" class="md-header__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pstracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Configuration
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pstracker" class="md-nav__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    pstracker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#first-run-setup-pstracker-init" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First-run setup: pstracker init
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#location-and-precedence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Location and precedence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sections">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#daemon-environment-overrides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Daemon environment overrides
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#attribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [attribution]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HTTP_API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REPORTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PHASE_MARKERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase markers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE_PROFILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DASK_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dask integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HARDWARE_COLLECTOR_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/CPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/DRAM_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/GPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/WALL_ENERGY_RECONCILIATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/CODE_LEVEL_ENERGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code-level energy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/POWER_MODEL_ARTIFACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Power model artifact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#first-run-setup-pstracker-init" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First-run setup: pstracker init
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#location-and-precedence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Location and precedence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sections">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#daemon-environment-overrides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Daemon environment overrides
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#attribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [attribution]
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="configuration-file">Configuration file<a class="headerlink" href="#configuration-file" title="Permanent link">&para;</a></h1>
+<p>The daemon (<code>pstracker</code>), the profiler (<code>pstracker-profiler</code>) and the master (<code>pstracker-master</code>) read TOML. The daemon and profiler share <code>config.toml</code>; the master reads its own <code>master.toml</code>. The <code>pstracker-config</code> crate locates, reads and writes the files. TOML is the primary interface; environment variables override single keys, which suits containers and one-off runs.</p>
+<h2 id="first-run-setup-pstracker-init">First-run setup: <code>pstracker init</code><a class="headerlink" href="#first-run-setup-pstracker-init" title="Permanent link">&para;</a></h2>
+<p><code>pstracker init [--config &lt;path&gt;]</code> writes the file interactively and leaves every other key at its default:</p>
+<ol>
+<li>If the file exists: update it (current values are the prompt defaults), start fresh (the old file moves to <code>config.toml.bak</code>), or cancel.</li>
+<li>Runs <code>pstracker-profiler doctor</code> (found next to <code>pstracker</code>, else on <code>PATH</code>; through <code>sudo</code> unless already root). On failed required checks it asks whether to continue.</li>
+<li>Asks the CPU and DRAM attribution methods (default <code>auto</code>) and the host input power sensor: a Tapo P110 smart plug (account, password, device IP) or none. It then saves the file, so the profiler sees the plug.</li>
+<li>Power-model profile: <code>new</code> runs <code>pstracker-profiler profile-host</code> (workspace <code>$XDG_DATA_HOME/pstracker-rs/host-profile-&lt;host&gt;-&lt;UTC&gt;/</code>, else <code>~/.local/share/…</code>; CPU and DRAM only without a plug) and writes the bundle to <code>host-power-model.json</code> next to the config file; <code>existing</code> takes a bundle path (default: the current <code>bundle_path</code>, else that file); <code>skip</code> leaves <code>bundle_path</code> unset. Without a bundle, a CPU method of <code>core_cpu_model_pp0_v1</code> is reset to <code>auto</code>.</li>
+</ol>
+<h2 id="location-and-precedence">Location and precedence<a class="headerlink" href="#location-and-precedence" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Path: <code>$XDG_CONFIG_HOME/pstracker-rs/config.toml</code> (master: <code>master.toml</code>), else <code>~/.config/pstracker-rs/…</code>. Under <code>sudo</code> the invoking user's home is used. Windows and macOS use <code>AppData\Roaming</code> and <code>Library/Application Support</code>.</li>
+<li>Override: <code>--config &lt;path&gt;</code> on <code>pstracker</code>, <code>pstracker-profiler</code> and <code>pstracker-master</code> reads that file instead (no legacy <code>config.json</code> fallback). Unlike <code>XDG_CONFIG_HOME</code>, it also works under <code>sudo</code>, which ignores <code>XDG_CONFIG_HOME</code>; e.g. <code>sudo pstracker --config /etc/pstracker-rs/config.toml …</code>.</li>
+<li>Check without running: <code>pstracker --check-config</code> and <code>pstracker-master --check-config</code> load the file, the environment and the flags, print <code>config ok</code> and exit; any error exits non-zero.</li>
+<li>Precedence: CLI flag &gt; environment variable &gt; config file &gt; default. An environment variable that is set overrides its key even when it equals the default. The profiler reads the plug block the same way: variables first, then the file.</li>
+<li>Unknown keys fail the load in every section, so a typo cannot be silently ignored. Invalid environment values (a non-number port, a bad boolean, a zero interval) fail startup and name the variable.</li>
+<li>Deployed nodes: <code>ansible/deploy.yml</code> renders <code>ansible/templates/config.toml.j2</code> to <code>/etc/pstracker-rs/config.toml</code> (mode <code>0600</code>, it carries the MQTT and plug credentials); the service passes <code>--config</code> to it. The file holds every node setting, taken from <code>ansible/inventory.yml</code>. <code>tests/test_config_templates.py</code> renders the templates for each inventory node and loads them with <code>--check-config</code>, so a template cannot drift from the schema. The startup log shows <code>Loaded config file from …</code>.</li>
+<li>Deployed master: <code>ansible/deploy-master.yml</code> renders <code>ansible/templates/master.toml.j2</code> to <code>/etc/pstracker-rs/master.toml</code> (a separate file, because the master and a node can share a host); the service passes <code>--config</code> to it. The master logs <code>Loaded master config from …</code> (needs <code>pstracker_master=info</code> in <code>RUST_LOG</code>).</li>
+<li>Only <code>RUST_LOG</code>, <code>NODE_NAME</code> and the node-identity and test hooks (<code>NODE_IDENTITY_*</code>, <code>PSTRACKER_HARDWARE_CAPABILITY</code>, <code>WORKFLOW_EVIDENCE_*</code>, <code>SMART_PLUG_NODE_MAP_DIR</code>) are environment-only.</li>
+<li>A file that holds a <code>password</code> or <code>token</code> must not be readable by group or others (<code>chmod 600</code>); the daemon, profiler and master refuse to load it otherwise. Files written by <code>pstracker init</code> and <code>pstracker-profiler configure</code> are already <code>0600</code>.</li>
+<li>Earlier versions used <code>config.json</code>. It is still read when no <code>config.toml</code> exists, with its attribution keys moved into <code>[attribution]</code> in memory (the retired <code>attribution_mode</code> and <code>attribution_model_path</code> then fail the load; remove them). The next save by <code>pstracker init</code> or <code>configure</code> writes <code>config.toml</code> and renames the JSON file to <code>config.json.migrated</code>. Comments are not preserved when the tools rewrite the file.</li>
+</ul>
+<h2 id="sections">Sections<a class="headerlink" href="#sections" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Read by</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[attribution]</code>, <code>[attribution.cpu]</code>, <code>[attribution.dram]</code></td>
+<td>daemon</td>
+<td>Attribution methods per domain and what they need (below).</td>
+</tr>
+<tr>
+<td><code>[collector]</code></td>
+<td>daemon</td>
+<td>Cadences, source toggles, <code>hardware_sources</code>, container/k8s/VM filters, PMU mode.</td>
+</tr>
+<tr>
+<td><code>[collector.smart_plug.P110]</code></td>
+<td>daemon, profiler</td>
+<td><code>device_ip</code>, <code>username</code>, <code>password</code>, <code>latency_ms</code>, <code>persist_cumulative_energy</code>, <code>cumulative_energy_path</code>.</td>
+</tr>
+<tr>
+<td><code>[mqtt]</code>, <code>[http]</code>, <code>[historical]</code>, <code>[control]</code></td>
+<td>daemon</td>
+<td>Keys are the field names; variables below.</td>
+</tr>
+<tr>
+<td><code>[workflow]</code></td>
+<td>daemon</td>
+<td><code>session_dir</code>: the workflow session store; <code>WORKFLOW_SESSION_DIR</code> overrides it.</td>
+</tr>
+</tbody>
+</table>
+<p>Master <code>master.toml</code> (every key optional, matching <code>MASTER_*</code> variables): <code>[http]</code> <code>host</code>, <code>port</code> (<code>MASTER_HTTP_HOST</code>, <code>MASTER_HTTP_PORT</code>); <code>[storage]</code> <code>db_path</code> (<code>MASTER_DB_PATH</code>); <code>[enrollment]</code> <code>file</code> (<code>MASTER_ENROLLMENT_FILE</code>; <code>MASTER_ENROLLMENT</code> is inline JSON for tests); <code>[workflow]</code> <code>start_lead_ms</code>, <code>end_lead_ms</code>, <code>command_timeout_ms</code>, <code>finalization_timeout_ms</code>, <code>heartbeat_timeout_ms</code>, <code>max_workflow_duration_ms</code> (<code>MASTER_START_LEAD_MS</code>, <code>MASTER_END_LEAD_MS</code>, <code>MASTER_COMMAND_TIMEOUT_MS</code>, <code>MASTER_FINALIZATION_TIMEOUT_MS</code>, <code>MASTER_HEARTBEAT_TIMEOUT_MS</code>, <code>MASTER_MAX_WORKFLOW_DURATION_MS</code>).</p>
+<h3 id="daemon-environment-overrides">Daemon environment overrides<a class="headerlink" href="#daemon-environment-overrides" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Variable → key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[mqtt]</code></td>
+<td><code>MQTT_ENABLED</code> → <code>enabled</code>, <code>MQTT_BROKER_HOST</code> → <code>broker_host</code>, <code>MQTT_BROKER_PORT</code> → <code>broker_port</code>, <code>MQTT_CLIENT_ID</code> → <code>client_id</code>, <code>MQTT_TOPIC_PREFIX</code> → <code>topic_prefix</code>, <code>MQTT_USERNAME</code> → <code>username</code>, <code>MQTT_PASSWORD</code> → <code>password</code>, <code>MQTT_KEEP_ALIVE_SECS</code> → <code>keep_alive_secs</code></td>
+</tr>
+<tr>
+<td><code>[collector]</code></td>
+<td><code>COLLECTOR_INTERVAL_SECS</code> → <code>interval_secs</code>, <code>COLLECTOR_INTERVAL_MS</code> → <code>collector_interval_ms</code>, <code>HARDWARE_COLLECTOR_INTERVAL_MS</code> → <code>hardware_collector_interval_ms</code>, <code>HARDWARE_COLLECTOR_INCLUDE_RAPL</code> → <code>hardware_collector_include_rapl</code>, <code>HARDWARE_COLLECTOR_INCLUDE_CORE_PMU</code> → <code>hardware_collector_include_core_pmu</code>, <code>HARDWARE_COLLECTOR_INCLUDE_CSTATE</code> → <code>hardware_collector_include_cstate</code>, <code>HARDWARE_COLLECTOR_INCLUDE_MSR</code> → <code>hardware_collector_include_msr</code>, <code>HARDWARE_COLLECTOR_INCLUDE_DRAM_RAPL</code> → <code>hardware_collector_include_dram_rapl</code>, <code>HARDWARE_COLLECTOR_INCLUDE_IMC</code> → <code>hardware_collector_include_imc</code>, <code>HARDWARE_COLLECTOR_INCLUDE_CACHE_MISSES</code> → <code>hardware_collector_include_cache_misses</code>, <code>COLLECTOR_INCLUDE_RAPL</code> → <code>include_rapl</code>, <code>COLLECTOR_INCLUDE_GPU</code> → <code>include_gpu</code>, <code>COLLECTOR_INCLUDE_CONTAINERS</code> → <code>include_containers</code>, <code>COLLECTOR_INCLUDE_K8S_PODS</code> → <code>include_k8s_pods</code>, <code>COLLECTOR_INCLUDE_VMS</code> → <code>include_vms</code>, <code>COLLECTOR_INCLUDE_PERF_PMU</code> → <code>include_perf_pmu</code>, <code>COLLECTOR_CONTAINER_NAMES</code> → <code>container_names</code>, <code>COLLECTOR_K8S_NAMESPACES</code> → <code>k8s_namespaces</code>, <code>COLLECTOR_VM_NAMES</code> → <code>vm_names</code>, <code>COLLECTOR_PERF_PMU_MODE</code> → <code>perf_pmu_mode</code>, <code>SMART_PLUG_*</code> → <code>smart_plug.P110</code></td>
+</tr>
+<tr>
+<td><code>[http]</code></td>
+<td><code>HTTP_ENABLED</code> → <code>enabled</code>, <code>HTTP_HOST</code> → <code>host</code>, <code>HTTP_PORT</code> → <code>port</code>, <code>PROMETHEUS_ENABLED</code> → <code>prometheus_enabled</code></td>
+</tr>
+<tr>
+<td><code>[historical]</code></td>
+<td><code>HISTORICAL_ENABLED</code> → <code>enabled</code>, <code>HISTORICAL_MAX_ENTRIES</code> → <code>max_memory_entries</code>, <code>HISTORICAL_DISK_PATH</code> → <code>disk_storage_path</code>, <code>HISTORICAL_AUTO_PERSIST</code> → <code>auto_persist</code>, <code>HISTORICAL_MAX_MEMORY_MB</code> → <code>max_memory_bytes (value in MB)</code></td>
+</tr>
+<tr>
+<td><code>[control]</code></td>
+<td><code>CONTROL_ENABLED</code> → <code>enabled</code>, <code>CONTROL_URL</code> → <code>url</code>, <code>CONTROL_NODE_KEY</code> → <code>node_key</code>, <code>CONTROL_TOKEN</code> → <code>token</code>, <code>CONTROL_TOKEN_FILE</code> → <code>token_file</code>, <code>CONTROL_CONNECT_TIMEOUT_MS</code> → <code>connect_timeout_ms</code>, <code>CONTROL_HEARTBEAT_INTERVAL_MS</code> → <code>heartbeat_interval_ms</code>, <code>CONTROL_HEARTBEAT_TIMEOUT_MS</code> → <code>heartbeat_timeout_ms</code>, <code>CONTROL_RECONNECT_INITIAL_MS</code> → <code>reconnect_initial_ms</code>, <code>CONTROL_RECONNECT_MAX_MS</code> → <code>reconnect_max_ms</code>, <code>CONTROL_STATE_DIR</code> → <code>state_dir</code></td>
+</tr>
+<tr>
+<td><code>[attribution]</code></td>
+<td><code>POWER_MODEL_BUNDLE_PATH</code> → <code>bundle_path</code>, <code>ATTRIBUTION_WORKFLOW_ID</code> → <code>workflow_id</code>, <code>ATTRIBUTION_INTERVAL_MS</code> → <code>interval_ms</code>, <code>OWNERSHIP_SAMPLING_MS</code> → <code>ownership_sampling_ms</code>, <code>BASELINE_STALE_WARN_DAYS</code> → <code>baseline_stale_warn_days</code>, <code>ATTRIBUTION_CPU_METHOD</code> → <code>cpu.method</code>, <code>ATTRIBUTION_DRAM_METHOD</code> → <code>dram.method</code></td>
+</tr>
+<tr>
+<td><code>[workflow]</code></td>
+<td><code>WORKFLOW_SESSION_DIR</code> → <code>session_dir</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>SMART_PLUG_TYPE=p110</code> with <code>SMART_PLUG_P110_{USERNAME,PASSWORD,DEVICE_IP,PERSIST_CUMULATIVE,CUMULATIVE_PATH,LATENCY_MS}</code> replaces the file's whole <code>smart_plug</code> block, as a file block replaces the defaults. List variables are comma-separated. <code>COLLECTOR_INTERVAL_SECS</code> replaces a <code>collector_interval_ms</code> set in a lower layer.</p>
+<h3 id="attribution"><code>[attribution]</code><a class="headerlink" href="#attribution" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">[attribution]</span>
+<span class="n">bundle_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/etc/pstracker-host-power-model.json"</span><span class="w">   </span><span class="c1"># POWER_MODEL_BUNDLE_PATH, --power-model-bundle</span>
+<span class="c1"># workflow_id = "..."                 # ATTRIBUTION_WORKFLOW_ID, --workflow-id</span>
+<span class="n">interval_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span><span class="w">                    </span><span class="c1"># ATTRIBUTION_INTERVAL_MS</span>
+<span class="n">ownership_sampling_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span><span class="w">           </span><span class="c1"># OWNERSHIP_SAMPLING_MS, --ownership-sampling-ms</span>
+<span class="n">baseline_stale_warn_days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">90</span><span class="w">         </span><span class="c1"># BASELINE_STALE_WARN_DAYS</span>
+<span class="n">baseline_max_floor_ci_w</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.8</span><span class="w">         </span><span class="c1"># profiler: widest accepted idle-floor 95% interval half-width (W)</span>
+
+<span class="k">[attribution.cpu]</span>
+<span class="n">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"core_cpu_model_pp0_v1"</span><span class="w">      </span><span class="c1"># ATTRIBUTION_CPU_METHOD, --cpu-attribution-method</span>
+
+<span class="k">[attribution.dram]</span>
+<span class="n">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"auto"</span><span class="w">                       </span><span class="c1"># ATTRIBUTION_DRAM_METHOD, --dram-attribution-method</span>
+</code></pre></div>
+<p>Each domain's <code>method</code> is <code>auto</code> or exactly one policy id, the same strings reports carry as <code>allocation_policy</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td><code>auto</code>, <code>core_cpu_model_pp0_v1</code>, <code>runtime_share_pp0_v1</code></td>
+</tr>
+<tr>
+<td>DRAM</td>
+<td><code>auto</code>, <code>dram_miss_weighted_runtime_v1</code>, <code>dram_runtime_share_v1</code>, <code>dram_memory_usage_v1</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>auto</code> probes the host and degrades, recording a <code>fallback_reason</code> per socket. It also lets a model estimate stand in for a missing measured budget (CPU PP0, DRAM RAPL) when the bundle supplies the model.</li>
+<li>An explicit id fails at startup when the node cannot run it, and never estimates a budget:</li>
+<li>CPU: needs PP0 RAPL plus perf; <code>core_cpu_model_pp0_v1</code> also needs <code>bundle_path</code>. <code>runtime_share_pp0_v1</code> builds no CPU model.</li>
+<li>DRAM: needs measured DRAM RAPL; <code>dram_miss_weighted_runtime_v1</code> also needs the <code>cache_misses</code> source.</li>
+<li>The two domains are independent. Each method decides only its own domain's policy and budget estimate.</li>
+<li>The DRAM method is the default for workflows that do not send <code>dram_attribution_policy</code>; a workflow that does send one overrides it.</li>
+<li>The CPU model comes only from the bundle. There is no bare model artifact and no embedded default: without a bundle, CPU <code>auto</code> runs on runtime share (<code>model_unavailable</code>).</li>
+<li>An explicit <code>bundle_path</code> must load and match the host, or the daemon fails to start. An empty <code>POWER_MODEL_BUNDLE_PATH</code> counts as unset.</li>
+<li>A zero <code>interval_ms</code> or <code>ownership_sampling_ms</code> in the file is ignored with a warning (a zero in the environment fails startup).</li>
+<li><strong>Cadence rule.</strong> The collector cadences are aligned to the attribution interval:</li>
+<li><code>[collector] hardware_collector_interval_ms</code> (default 1000 ms, one read per interval) is rounded down to a divisor of <code>interval_ms</code>, so every interval boundary is a scheduled read. If no divisor of at least 10 ms exists, the hardware is read once per interval.</li>
+<li><code>ownership_sampling_ms</code> is clamped to at most the hardware cadence.</li>
+</ul>
+<p>A faster hardware cadence (for example 500 ms) adds readings inside each interval but does not change where intervals close. It is useful for offline ablations that rebuild sub-second windows from the timeline.
+- <strong>Interval boundaries.</strong> Attribution runs on one host-wide grid of <code>interval_ms</code> intervals (<code>../architecture/ARCHITECTURE.md</code> §5.4). A workflow start or end splits the interval it falls in. A resulting interval shorter than 100 ms is allocated by CPU runtime share instead of the model; this minimum is fixed, not configurable. An interval longer than two <code>interval_ms</code> (missed reads) is not allocated, and the CPU and DRAM of every workflow spanning it are unavailable.
+- An empty string (in the file or the environment) clears <code>bundle_path</code> or <code>workflow_id</code> set by a lower layer.
+- Retired: <code>ATTRIBUTION_MODE</code>, <code>--attribution</code>, <code>ATTRIBUTION_MODEL_PATH</code>, <code>--core-cpu-model</code>, and the <code>mode</code> and <code>model_path</code> keys. The environment variables fail startup with the replacement named; the flags are unknown to the CLI; the keys fail the config load as unknown fields.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../.." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Home
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../HTTP_API/" class="md-footer__link md-footer__link--next" aria-label="Next: HTTP API">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                HTTP API
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1339 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Workflow energy measurement and attribution for Linux hosts">
+      
+      
+      
+        <link rel="canonical" href="https://pstracker.github.io/architecture/WALL_ENERGY_RECONCILIATION/">
+      
+      
+        <link rel="prev" href="../GPU_ENERGY_ATTRIBUTION/">
+      
+      
+        <link rel="next" href="../CODE_LEVEL_ENERGY/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Wall reconciliation - pstracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#wall-energy-reconciliation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pstracker" class="md-header__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pstracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Wall reconciliation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pstracker" class="md-nav__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    pstracker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HTTP_API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/REPORTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/PHASE_MARKERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase markers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/CODE_PROFILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HISTORICAL_STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/DASK_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dask integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HARDWARE_COLLECTOR_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/COMPILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DRAM_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wall-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wall Source
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Wall Source">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#plug-reporting-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plug reporting latency
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coverage-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coverage Graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#residual-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Residual Policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hidden-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hidden Components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distributed-aggregation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Distributed Aggregation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE_LEVEL_ENERGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code-level energy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../POWER_MODEL_ARTIFACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Power model artifact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wall-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wall Source
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Wall Source">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#plug-reporting-latency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plug reporting latency
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#coverage-graph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coverage Graph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#residual-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Residual Policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hidden-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hidden Components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distributed-aggregation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Distributed Aggregation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="wall-energy-reconciliation">Wall Energy Reconciliation<a class="headerlink" href="#wall-energy-reconciliation" title="Permanent link">&para;</a></h1>
+<p><strong>Architecture:</strong> <code>ARCHITECTURE.md</code></p>
+<p><strong>Implementation checklist:</strong> <code>../development/PLAN.md</code></p>
+<h2 id="contract">Contract<a class="headerlink" href="#contract" title="Permanent link">&para;</a></h2>
+<p>Participating-host <strong>host input energy</strong> (the "wall" energy; a smart plug in the testbed) is the headline budget. The three evidence tiers of <code>ARCHITECTURE.md</code> §2.2.1 sum to it.</p>
+<p>For host window $k$:</p>
+<p>$$
+E^{in}<em>k=\underbrace{\sum_d E</em>{d,k}^{verified\ nonoverlapping}}<em>{T1}+R_k,\qquad R_k=\underbrace{B\,\Delta t_k}</em>{T2}+\underbrace{A_k}_{T3}.
+$$</p>
+<p>$T2=B\,\Delta t_k$ is the profiled idle baseline, with $B=P_{in,idle}-P_{T1,idle}$ from accepted profiling (host meter and Tier 1 sensors together, so it does not overlap Tier 1; <code>system_shared</code>, not divided among owners). $T3=A_k=R_k-B\,\Delta t_k$ is the active residual, signed and compared with the baseline interval before an activity model may explain part of it ($A_k=A^{explained}_k+A^{unexplained}_k$). Without an accepted baseline the Tier 2 term is omitted from accounting.</p>
+<p>The idle baseline is implemented on the node. For each workflow window and each attribution interval it computes $E_{baseline}=B\,\Delta t$ with the 95 % interval $B_{ci}\,\Delta t$, only when the window's measured domains equal the baseline's <code>rapl_domains</code> (see <code>POWER_MODEL_ARTIFACT.md</code>). The wall component then reports <code>idle_baseline</code> and the signed active residual $A=E_{wall}-(E_{measured}+E_{baseline})$ as <code>active_residual_j</code>, never clamped, with <code>active_residual_status</code> comparing $A$ with the baseline half-width $u$: <code>within_noise</code> ($A\le u$, a negative $A$ included) or <code>active</code> ($A&gt;u$). Reports written before negative values were folded in carry <code>baseline_violation</code> for $A&lt;-u$; it reads as <code>within_noise</code>. <code>idle_baseline.idle_total_j</code> optionally records the total idle wall energy for reference; it is never added to the budgets. When the baseline is unavailable, <code>idle_baseline_unavailable_reason</code> names why (<code>baseline_absent</code>, <code>baseline_not_accepted</code>, <code>baseline_domain_mismatch</code>, <code>no_wall_power</code>) and no active residual is reported; <code>residual_j</code> (<code>wall - measured budgets</code>) stays either way. The master passes each node's baseline through and counts contributing nodes in <code>coverage.idle_baseline_nodes</code>; it publishes no cluster-level baseline or active residual. An <code>active</code> residual is divided between the workflow and <code>non_workflow</code> by dynamic-energy share (experimental, see below). Within each measured domain, workflow allocations plus <code>non_workflow</code> plus <code>system_shared</code> equal the measured budget. There is no <code>unattributed</code> account.</p>
+<p>The residual is an accounting budget, not evidence of one physical component.</p>
+<p><strong>Dividing the active residual (experimental).</strong> Only an <code>active</code> residual is divided; a <code>within_noise</code> residual, negative ones included, stays signed and undivided. Let $D_x=E^{T1,dynamic}_x+A^{explained}_x$ be the dynamic energy of side $x$ (the workflow or <code>non_workflow</code>): its Tier 1 dynamic energy, with the idle floor excluded, plus its explained part. The workflow's share is</p>
+<p>$$
+A^{w}_k=A^{explained}<em>k\frac{io_w}{io</em>{total}}+A^{unexplained}<em>k\frac{D_w}{D</em>{total}},
+$$</p>
+<p>and the rest of $A_k$ is <code>non_workflow</code>. The explained part follows the disk (and, if gated in, network) activity share; the unexplained part is load-driven loss (PSU, voltage regulators, fans) and follows dynamic energy, as the method <code>active_residual_dynamic_share_v1</code>. The workflow's wall view is its Tier 1 energy plus this share, reported as separate parts: the Tier 3 part has weaker evidence and is never folded into a Tier 1 <code>attributed_energy_j</code>. It stays experimental until a regression of $A$ on Tier 1 dynamic energy across load levels shows the scaling it assumes, and a noisy neighbour leaves the workflow's total stable.</p>
+<p><strong>Implemented so far:</strong> <code>active_residual_division</code> (<code>method</code>, <code>workflow_j</code>, <code>non_workflow_j</code>, summing to <code>active_residual_j</code>). $D_w$ is the workflow's <code>attributed_energy_j</code> and $D_{non}$ is <code>non_workflow_j</code>, each summed over the measured rows the wall was reconciled against, so <code>system_shared</code> is excluded. The division is absent when $A$ is not <code>active</code> or there is no dynamic energy to weight by. It is computed once per workflow window, not per interval, and it is not in the timeline.</p>
+<p>The <strong>disk-explained part</strong> (<code>explained</code>, method <code>active_residual_disk_io_share_v1</code>) comes from the bundle's disk model (<code>energy_attribution::disk</code>), applied to each host interval of the window. Reads and writes are each shared by the workflow's byte share of the whole device, and the active offset by all bytes, so traffic no workflow owner caused falls to <code>non_workflow</code>. The explained total is capped at $A$. The unexplained part (<code>unexplained_workflow_j</code>, <code>unexplained_non_workflow_j</code>) is divided by dynamic share with $D_x$ including the explained part, as above. Both sides sum to the side's total.</p>
+<ul>
+<li>The workflow's bytes are the cgroup <code>io.stat</code> bytes on the model's device (<code>major:minor</code>) of the followed cgroups its owners sit in, each summed once, plus, for owners' processes outside every followed cgroup, the <code>/proc/&lt;pid&gt;/io</code> <code>read_bytes</code> and <code>write_bytes</code>. Those process counters have no device split, so they count only when the host reports exactly one whole block device (the model's) with no invalid device; otherwise the interval is left out. A process whose counters have no delta (first interval it is seen in, or unreadable) makes the interval unavailable, never zero. A process that exits within an interval, outside a followed cgroup, is missed. <code>write_bytes</code> counts when a page is dirtied, so it can lead the device's writes; the clamp covers the overshoot.</li>
+<li>An interval is left out of the explained part (counted in <code>intervals_skipped</code>) when the device or owner counters have no usable delta there (a reset, a device that appeared or vanished, no disk sample) or the disk samples span less than 90 % of the interval. Its traffic then stays in the unexplained part.</li>
+<li>A workflow share above the device's is clamped to the device and counted in <code>shares_clamped</code>.</li>
+<li>When no part is explained the division is the whole-$A$ dynamic share and <code>explained_unavailable_reason</code> says why: <code>disk_model_absent</code>, <code>disk_evidence_unavailable</code>, <code>disk_device_mismatch</code>, <code>no_workflow_io_evidence</code>, <code>no_usable_io_interval</code> or <code>explained_part_invalid</code>.</li>
+<li>A cgroup whose <code>io.stat</code> has no line for the device counts as no I/O; a cgroup without the <code>io</code> controller counts as outside a followed cgroup, so its processes use their own counters. The stacked-device (LVM, RAID) double-count risk in <code>io.stat</code> is unchecked. Standalone (<code>--output</code>) runs do not compute the explained part.</li>
+<li>Not validated against hardware: the plug was unreachable, so the regression of $A$ on dynamic energy and the noisy-neighbour check are still open.</li>
+</ul>
+<p>The node evaluates this identity per attribution interval (<code>ATTRIBUTION_INTERVAL_MS</code>) in its workflow timeline. The report carries the whole-workflow wall integral, which equals the sum of its intervals, and the residual against the summed measured budgets.</p>
+<h2 id="wall-source">Wall Source<a class="headerlink" href="#wall-source" title="Permanent link">&para;</a></h2>
+<p>Use wall sources in this order:</p>
+<ol>
+<li>Timestamped cumulative energy from an external meter.</li>
+<li>Timestamped external power integrated with explicit gap handling.</li>
+<li>BMC or onboard energy/power with a documented physical boundary.</li>
+<li>Internal device domains only, labelled as an incomplete host boundary.</li>
+</ol>
+<p>Tapo/PDU workers run independently so network latency cannot block CPU reads. Every observation records source bounds, age, validity, error, and integration quality. Latest-value polling is not an accounting transport.</p>
+<h3 id="plug-reporting-latency">Plug reporting latency<a class="headerlink" href="#plug-reporting-latency" title="Permanent link">&para;</a></h3>
+<p>A Tapo P110 reports power about 1.7-2.3 s behind the real load (a request takes 30-100 ms; the delay is inside the plug, whose value refreshes roughly every 1.1 s). Measured against a load step on one plug (192.168.10.112), and as a 2 s best cross-correlation lag between RAPL and wall power on all three NDVI nodes. Unshifted, wall power is attributed to the wrong 1 s intervals.</p>
+<ul>
+<li><strong>Back-dating.</strong> The P110 driver stamps each observation <code>latency_ms</code> earlier than the poll. The value is an explicit <code>SMART_PLUG_P110_LATENCY_MS</code> (or <code>latency_ms</code> in the JSON plug config; <code>0</code> disables), else the host profile's measured <code>plug_latency</code> for this plug, else 2000 ms; the startup log names the source. Only the wall integration clock moves. <code>delta_energy_joules</code>, <code>cumulative_energy_joules</code> and the <code>/metrics</code> power fields keep the real poll time.</li>
+<li><strong>Window start.</strong> No loss: the first reading, taken near the window start, lands before it and brackets the start boundary.</li>
+<li><strong>Window end.</strong> Power at the end is visible only in a reading taken about <code>latency_ms</code> after it. Finalization therefore waits up to <code>max_gap + latency_ms</code> for a covering reading (daemon: <code>await_coverage</code>; standalone: the plug is polled after the process exits). This adds about 2-3 s to finalization. If no covering reading arrives, the wall component is unavailable with an explicit reason, never zero.</li>
+<li><strong>Single session.</strong> The plug accepts one login at a time; the driver keeps one session and logs in again once on error. A second client polling the same plug evicts it and costs a re-login per poll.</li>
+<li><strong>Shared readings.</strong> Exactly one process per plug IP polls it: the holder of an exclusive <code>flock</code> on <code>&lt;ip&gt;.lock</code>. It publishes every reading atomically (temp file + rename) to <code>&lt;ip&gt;.json</code> in <code>$PSTRACKER_SMARTPLUG_DIR</code> (default <code>/run/pstracker/smartplug</code>, else the system temp dir). Other pstracker processes find the lock held and serve that file instead of logging in. Each reading carries <code>epoch</code> (new on every takeover) and <code>seq</code>; a reader differences cumulative energy only within one epoch and only for a new <code>seq</code>, and refuses a reading older than 10 s rather than serving it. The cumulative value is integrated power, not a device counter. Freshness is judged by <code>polled_at_wall_ns</code> (the real poll time); <code>observed_at_wall_ns</code> is that minus <code>latency_ms</code>. A reader keeps its own cumulative counter, adding the file's deltas within an epoch, so the counter stays continuous when the poller changes. <code>perf-collector</code> (<code>../perf-collector</code>) reads the same file while it is fresh and polls the plug itself otherwise, marking each source change as a gap in <code>poll_failures</code>.</li>
+<li><strong>Calibration.</strong> The value is per plug and firmware, so <code>power-profiler profile-host</code> measures it (from the rising and falling edge of each loaded run, whose times the harness records) and stores it in the bundle's <code>plug_latency</code> section (see <code>POWER_MODEL_ARTIFACT.md</code>). Re-run the profile after replacing a plug; a bundle measured on another plug's IP is ignored. Re-measure before overriding it by hand, and check the RAPL/wall cross-correlation peaks at lag 0 (NDVI: 2 s to 0 s on all three nodes after the shift).</li>
+</ul>
+<h2 id="coverage-graph">Coverage Graph<a class="headerlink" href="#coverage-graph" title="Permanent link">&para;</a></h2>
+<p>Represent machine-specific sensor coverage explicitly:</p>
+<div class="highlight"><pre><span></span><code>wall AC energy
+|- CPU package energy
+|  |- PP0/core energy
+|  `- package-shared or verified subdomains
+|- DRAM, only when outside included package coverage
+|- discrete GPU board energy
+`- wall residual
+</code></pre></div>
+<p>The capability record must answer:</p>
+<ul>
+<li>Whether package RAPL includes integrated GPU or DRAM.</li>
+<li>Whether GPU telemetry covers chip or full board including memory.</li>
+<li>Whether multiple sensors cover the same package or device.</li>
+<li>Whether wall power is measured at AC input, PSU output, board rail, or PDU.</li>
+</ul>
+<p>Only leaf or explicitly non-overlapping budgets selected by the graph are summed. The master never creates a host total by blindly adding raw RAPL domains.</p>
+<p>For a valid wall window, report the wall budget even when an internal domain is unavailable. Compute the signed residual from every available, measured, window-aligned, non-overlapping internal budget and list the exact included domain names alongside it. This is a partial residual when only a subset of the supported internal budgets is included. Estimated budgets do not enter a measured residual. If no internal budget qualifies, wall energy remains available and the residual is unavailable with a reason. The coverage label describes supported internal-budget coverage; it does not claim that every physical host component is instrumented. Keep residuals per node; do not publish a cluster residual by subtracting cluster component totals with different node or domain coverage.</p>
+<h2 id="residual-policy">Residual Policy<a class="headerlink" href="#residual-policy" title="Permanent link">&para;</a></h2>
+<p>The residual may contain PSU loss, board/chipset power, fans, disks, NICs, attached devices, sensor error, and window-alignment error. Keep it undivided until a component has both an observable source and intervention validation.</p>
+<p>Do not clamp a negative research residual. It can reveal meter lag, incompatible averaging windows, overlap, or incorrect sensor semantics. Operational reporting may reconcile over longer intervals or apply a documented projection while retaining the signed raw value.</p>
+<p>Two reports are supported:</p>
+<ul>
+<li><strong>Activity-attributed:</strong> dynamic domain allocations; baseline and unexplained energy remain in system accounts.</li>
+<li><strong>Operational allocated:</strong> all measured wall energy is allocated using declared activity and reservation policies.</li>
+</ul>
+<p>If one workflow reserves an entire host, integrating wall energy over that reservation is the most defensible operational total. Domain models explain that total; they do not determine it.</p>
+<h2 id="hidden-components">Hidden Components<a class="headerlink" href="#hidden-components" title="Permanent link">&para;</a></h2>
+<p>Add a component model only after targeted validation:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Candidate evidence</th>
+<th>Important constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disk</td>
+<td>cgroup <code>io.stat</code>, block bytes/operations/latency</td>
+<td>Device baseline and cache effects</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>cgroup socket or eBPF byte/packet accounting</td>
+<td>Both endpoints and external equipment</td>
+</tr>
+<tr>
+<td>Cooling</td>
+<td>RPM/PWM and temperature history</td>
+<td>Thermal lag after task completion</td>
+</tr>
+<tr>
+<td>PSU loss</td>
+<td>Calibrated efficiency curve</td>
+<td>Load-dependent conversion loss</td>
+</tr>
+<tr>
+<td>Board baseline</td>
+<td>Host uptime or reservations</td>
+<td>Nonzero idle consumption</td>
+</tr>
+</tbody>
+</table>
+<p>Cooling may require a post-workflow interval. PSU loss may be distributed by the internal loads that caused it only with a calibrated efficiency curve. A generic residual regression against correlated CPU and GPU power can double-count those domains and is not accepted without intervention evidence.</p>
+<p>External switches, remote storage, and facility cooling remain outside the initial boundary unless separately metered. Reports state exclusions rather than implying zero energy.</p>
+<h2 id="distributed-aggregation">Distributed Aggregation<a class="headerlink" href="#distributed-aggregation" title="Permanent link">&para;</a></h2>
+<p>For workflow $w$:</p>
+<p>$$
+E_w=\sum_h\sum_k E_{h,k,w}.
+$$</p>
+<p>Each $k$ is a host-local window overlapping the workflow or reservation. Partial boundary windows use smaller windows or documented overlap weighting. The master aggregates compatible node ledger series and preserves shared, policy, quality, and missing-node metadata.</p>
+<h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
+<p>Test CPU-only, GPU-only, disk-only, network-only, mixed factorial, idle, and cooldown scenarios. Deliberately disable one sensor at a time.</p>
+<p>Acceptance requires:</p>
+<ul>
+<li>Alignment and conservation at domain, host-window, workflow, and cluster levels.</li>
+<li>Correct counter wrap, reset, stale source, gap, and policy-transition behavior.</li>
+<li>No overlap among included package, DRAM, integrated GPU, and board domains.</li>
+<li>Signed residual visibility and stable longer-interval reconciliation.</li>
+<li>Explicit exclusions, missing hosts, and unavailable capabilities.</li>
+<li>Hidden-component promotion only when held-out interventions reduce unexplained error without violating conservation or symmetry.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../GPU_ENERGY_ATTRIBUTION/" class="md-footer__link md-footer__link--prev" aria-label="Previous: GPU attribution">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                GPU attribution
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../CODE_LEVEL_ENERGY/" class="md-footer__link md-footer__link--next" aria-label="Next: Code-level energy">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Code-level energy
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

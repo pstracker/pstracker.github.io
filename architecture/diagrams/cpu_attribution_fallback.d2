@@ -1,0 +1,88 @@
+# CPU-core attribution fallback: budget-source axis and attribution axis.
+# Source of truth for the diagram embedded in CPU_ENERGY_ATTRIBUTION.md.
+# Render: d2 cpu_attribution_fallback.d2 cpu_attribution_fallback.svg
+direction: down
+
+socket: "CPU socket (resolved per socket)" {
+  shape: oval
+}
+
+measured_q: "Measured PP0 delta valid?" {
+  shape: diamond
+}
+socket -> measured_q
+
+budget_measured: "Budget source: measured RAPL PP0" {
+  style.fill: "#e8f5e9"
+}
+measured_q -> budget_measured: "yes"
+
+estimate_q: "auto mode\nAND complete perf/MSR/C-state evidence\nAND model loaded\nAND prediction finite > 0?" {
+  shape: diamond
+}
+measured_q -> estimate_q: "no"
+
+budget_model: "Budget source: model_estimated\n(energy_source: model_estimated)" {
+  style.fill: "#fff8e1"
+}
+estimate_q -> budget_model: "yes"
+
+unavailable: "Unavailable socket\nlisted in unavailable_sockets[]\n(no joules; never zero)" {
+  style.fill: "#fce4ec"
+}
+estimate_q -> unavailable: "no"
+
+attr_q: "requested core_cpu_model_pp0_v1\nAND complete evidence\nAND model loaded\nAND per-CPU placement?" {
+  shape: diamond
+}
+budget_measured -> attr_q
+budget_model -> attr_q
+
+tier_model: "Tier = model\ncore_cpu_model_pp0_v1" {
+  style.fill: "#e3f2fd"
+}
+attr_q -> tier_model: "yes"
+
+placement_q: "Per-CPU ownership placement available?" {
+  shape: diamond
+}
+attr_q -> placement_q: "no"
+
+tier_runtime: "Tier = runtime_share\nruntime_share_pp0_v1" {
+  style.fill: "#e3f2fd"
+}
+placement_q -> tier_runtime: "yes"
+
+wide_q: "Placement-independent per-PID CPU time\nAND busy denominator?" {
+  shape: diamond
+}
+placement_q -> wide_q: "no"
+
+tier_wide: "Tier = runtime_share_machine_wide\nruntime_share_machine_wide_v1" {
+  style.fill: "#e3f2fd"
+}
+wide_q -> tier_wide: "yes"
+
+ownership_q: "Ownership sample count > 0?" {
+  shape: diamond
+}
+tier_model -> ownership_q: "decompose + normalize ok"
+tier_runtime -> ownership_q
+tier_wide -> ownership_q
+wide_q -> ownership_q: "no"
+
+tier_model -> placement_q: "model evaluation failed\n(fallback_reason: model_evaluation_failed)" {
+  style.stroke-dash: 3
+}
+
+ledger: "Conserved ledger\nDirect + shared-active + baseline\nreconcile to the selected budget" {
+  shape: rectangle
+  style.fill: "#e8f5e9"
+}
+ownership_q -> ledger: "yes"
+
+system_shared: "cpu_non_workflow_v1\nwhole budget stays outside the workflow\n(non_workflow; fallback_reason: ownership_unavailable)" {
+  shape: rectangle
+  style.fill: "#fce4ec"
+}
+ownership_q -> system_shared: "no"

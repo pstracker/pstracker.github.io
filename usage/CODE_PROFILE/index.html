@@ -1,0 +1,1233 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Workflow energy measurement and attribution for Linux hosts">
+      
+      
+      
+        <link rel="canonical" href="https://pstracker.github.io/usage/CODE_PROFILE/">
+      
+      
+        <link rel="prev" href="../PHASE_MARKERS/">
+      
+      
+        <link rel="next" href="../HISTORICAL_STORAGE/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Code profile (eBPF) - pstracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#code-level-energy-profile-ebpf" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pstracker" class="md-header__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pstracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Code profile (eBPF)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pstracker" class="md-nav__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    pstracker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HTTP_API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REPORTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PHASE_MARKERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase markers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#build-and-run-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build and run requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#report-attributionprofile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Report: attribution.profile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#daemon-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Daemon workflows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overhead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overhead
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DASK_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dask integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HARDWARE_COLLECTOR_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/CPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/DRAM_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/GPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/WALL_ENERGY_RECONCILIATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/CODE_LEVEL_ENERGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code-level energy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/POWER_MODEL_ARTIFACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Power model artifact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#build-and-run-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build and run requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#report-attributionprofile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Report: attribution.profile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#daemon-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Daemon workflows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overhead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overhead
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="code-level-energy-profile-ebpf">Code-level energy profile (eBPF)<a class="headerlink" href="#code-level-energy-profile-ebpf" title="Permanent link">&para;</a></h1>
+<p><code>--profile</code> (standalone command mode) reports which functions and threads of the monitored program account for its CPU-core energy.</p>
+<div class="highlight"><pre><span></span><code>sudo target/debug/pstracker --cpu-attribution-method runtime_share_pp0_v1 --profile \
+  --output report.json -- ./my_program
+</code></pre></div>
+<h2 id="build-and-run-requirements">Build and run requirements<a class="headerlink" href="#build-and-run-requirements" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Build with <code>--features ebpf</code>. The build compiles <code>pstracker-ebpf/</code> for <code>bpfel-unknown-none</code>, so it needs <code>rustup toolchain install nightly --component rust-src</code> and <code>bpf-linker</code> (<code>cargo binstall bpf-linker</code>). Without the feature, <code>--profile</code> fails with an explicit error.</li>
+<li>Run as root (or CAP_BPF + CAP_PERFMON). The stack sampler is a perf-event program, so <code>perf_event_paranoid</code> still applies.</li>
+<li>Kernel with BTF and BPF (tested on 6.8). <code>--profile</code> implies the per-interval allocation rows (see <code>attribution.intervals</code>).</li>
+<li>Symbol names need symbols in the binary. Stripped binaries show <code>[unknown 0x…]</code>.</li>
+<li>Stacks are walked by frame pointer. Build the target with <code>-fno-omit-frame-pointer</code> (GCC drops it at <code>-O1</code> and above); without it callers are truncated, so <code>total_j</code> and <code>stacks</code> degrade while the leaf <code>self_j</code> and the run's energy totals stay valid. System libc is usually built without frame pointers, so stacks can end at the libc boundary.</li>
+</ul>
+<h2 id="what-is-measured">What is measured<a class="headerlink" href="#what-is-measured" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>sample</code> (perf-event, CPU clock, <code>--profile-hz</code>, default 99) counts user-stack samples per <code>(tgid, tid, stack)</code> for the monitored pids. Children forked by a target are added in-kernel by a <code>sched_process_fork</code> hook.</li>
+<li>The node drains the cumulative kernel counters into deltas every 100 ms and stamps them on the attribution clock.</li>
+</ul>
+<h2 id="report-attributionprofile">Report: <code>attribution.profile</code><a class="headerlink" href="#report-attributionprofile" title="Permanent link">&para;</a></h2>
+<p>Per 1 s interval the workflow's owner CPU-core energy is split in proportion to sample share (stacks and threads). This is a model on top of the measured energy, not a per-function measurement.</p>
+<ul>
+<li><code>functions</code>: <code>self_j</code> (leaf) and <code>total_j</code> (any frame), top 100.</li>
+<li><code>stacks</code>: folded <code>root;…;leaf</code> stacks with <code>energy_j</code>, top 200.</li>
+<li><code>threads</code>: <code>cpu_core_j</code> per thread (by sample share).</li>
+<li><code>unsampled_cpu_core_j</code>: energy of intervals with no samples. It is not spread over functions, so <code>Σ stack energy + unsampled</code> equals the owner energy of the run.</li>
+</ul>
+<h2 id="daemon-workflows">Daemon workflows<a class="headerlink" href="#daemon-workflows" title="Permanent link">&para;</a></h2>
+<p>Start the node with <code>--profile</code> (no <code>--output</code>). It then profiles every workflow that started with <code>history.include_timeline</code>: samples are kept only while such a workflow is active, and at workflow end the profile of that workflow's owned pids and owners' energy is stored and served as <code>timeline.profile</code> by <code>GET /v1/workflows/{id}/history</code> (<code>profile</code> appears in the report summary's <code>series</code>). The full profile is lost on daemon restart. The workflow report carries the top 20 functions, 50 stacks and 16 threads in <code>nodes[].code.profile</code> and a cluster roll-up of functions in <code>cluster_totals.code</code> (see <code>PHASE_MARKERS.md</code>).</p>
+<p>The node-local <code>timeline.profile.over_time</code> is the same split per interval, so the profile can be read against time: per interval the top 12 leaf functions by energy (<code>f</code> indexes into <code>frames</code>, <code>e</code> in µJ), <code>other_uj</code> for the rest and <code>unsampled_uj</code> for an interval with no samples, which add up to the interval's owner CPU-core energy within 1 µJ per entry. <code>t0_ns</code>, <code>s_ms</code> and <code>d_ms</code> place each interval. Its size is O(intervals × 12), not O(samples). Functions are ranked by leaf frame (self energy), not by stack: a measured Dask run spread its hot functions over many stacks, and the top 8 stacks per interval kept only 22 to 30 % of the energy. The report plots it as a stacked area.</p>
+<p>The standalone HTML report (<code>pstracker report report.json</code>) draws the profile: an icicle of <code>stacks</code> (width = J), the top functions by self and total energy, the thread table, and the over-time stacked area in the timeline. Try it on <code>examples/c_profile/run.sh</code>.</p>
+<p>Thread energy uses the same samples as the stacks, so it reconciles with them. There is no exact per-thread on-CPU time: a <code>sched_switch</code> hook that measured it was removed because it ran on every context switch of every process on the node and cost 17 % on a switch-heavy workload (see Overhead).</p>
+<p>Limits: samples are placed in the interval in which they were <em>drained</em>, up to 100 ms late; a short function is blurred by the 1 s interval; no Python/JVM frames beyond the interpreter's native ones.</p>
+<h2 id="overhead">Overhead<a class="headerlink" href="#overhead" title="Permanent link">&para;</a></h2>
+<p>Measured with <code>tests/bench_code_energy_overhead.py</code>. The node daemon is driven directly (no master); each configuration gets a fresh daemon and runs are interleaved in random order. Macro numbers are medians over 5 runs on two idle hosts (<code>optiplex-02</code> and <code>optiplex-03</code>: 8 CPUs, kernel 6.8, sampling at 99 Hz, <code>stress-ng</code> 0.17.06); the Dask part ran on a third, busier machine (this workstation, 3 runs per variant) because the other hosts lack <code>distributed</code>. A difference smaller than the run-to-run spread of the no-node reference (the noise floor) is not an overhead, and the spread here is 5 to 10 % (one CPU-bound series on <code>optiplex-03</code> varied by 24 %), so the figures below are orders of magnitude, not significance tests.</p>
+<p><strong>Fixed-work workloads</strong> (timeline-only is the baseline, so each figure is the marginal cost of the feature; wall time, then system-wide busy CPU):</p>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th>Markers</th>
+<th><code>--profile</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context-switch heavy (<code>stress-ng --switch 2</code>)</td>
+<td>+5.4 % / +2.9 % (02), +1.7 % / +1.3 % (03)</td>
+<td><strong>+2.0 % / +1.3 % (02), +4.6 % / +3.5 % (03)</strong></td>
+</tr>
+<tr>
+<td>CPU-bound (<code>stress-ng --cpu 2</code>)</td>
+<td>+4.1 % / +3.3 % (02), +2.7 % / +0.9 % (03)</td>
+<td>+6.6 % / +5.6 % (02), +11.7 % / +6.6 % (03)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Within the noise floor, neither markers nor the profiler is resolvable in end-to-end runtime. An earlier three-configuration run on <code>optiplex-02</code> gave +1.1 % (CPU-bound) and -0.9 % (switch-heavy) for the profiler, and -0.3 % and +0.3 % for markers on a busier host, so the true costs are small: probably a few percent at most for the profiler, and negligible for markers.</li>
+<li><strong>A <code>sched_switch</code> hook that measured per-thread on-CPU time was removed because of its cost.</strong> With the hook attached the profiler cost <strong>+17.1 % wall and +18.4 % system CPU</strong> on the switch-heavy workload (5 runs on <code>optiplex-02</code>, noise floor 14.59 to 16.01 s; +7.5 % on a busier host); detached, the same binary showed -0.9 % wall. The hook ran on every context switch of every process on the node, and nothing used its output. <code>--profile</code> is now the stack sampler plus a fork hook only.</li>
+<li>The workflow CPU-core energy per fixed work was about 5 % higher with the profiler on the switch-heavy workload and varied by 10 to 15 % between identical runs on the CPU-bound one, so no energy overhead is claimed.</li>
+<li>The node daemon uses about 0.24 to 0.30 s of CPU per 15 s run with a timeline (under 2 % of one core); <code>--profile</code> adds about 0.04 to 0.09 s.</li>
+</ul>
+<p><strong>Memory.</strong> Peak RSS of the node is 15 MB with a timeline and 51 MB with <code>--profile</code> (a fixed cost of about 36 MB: maps and the symbolizer). Over a 120 s run of <code>stress-ng --cpu 4 --cpu-method all</code> (many distinct stacks) RSS grew by 0.9 MB/min with a timeline and 4.9 to 5.0 MB/min with <code>--profile</code> on both hosts, so the profiler's retained samples add about 4 MB/min, roughly 245 MB per hour in this many-stack case. They are not capped and are released when the workflow ends; a workflow of many hours with many distinct stacks would need a cap.</p>
+<p><strong>Markers.</strong> Posting a marker takes about 0.6 ms (p50) and 0.9 ms (p99) at 1,570 to 1,720 requests/s from one sequential client, and costs the node about 0.07 ms of CPU per request. Ending a workflow that has 1,000, 10,000 or 50,000 task spans took about 5 ms, 32 ms and 0.16 to 0.18 s (linear in the span count); the retained spans cost about 33 MB of RSS per 50,000.</p>
+<p><strong>Dask plugin</strong> (2 workers x 2 threads, 2,000 tasks of 5 ms, 3 runs per variant):</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Makespan</th>
+<th>Worker CPU</th>
+<th>Node CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a: no plugin</td>
+<td>4.20 s</td>
+<td>2.60 s</td>
+<td>0.18 s</td>
+</tr>
+<tr>
+<td>b: plugin, no markers (existing metrics only)</td>
+<td>4.46 s</td>
+<td>3.62 s</td>
+<td>0.24 s</td>
+</tr>
+<tr>
+<td>c: full plugin (markers + thread mapping)</td>
+<td>4.40 s</td>
+<td>5.57 s</td>
+<td>0.72 s</td>
+</tr>
+<tr>
+<td>d: full plugin and <code>--profile</code></td>
+<td>4.82 s</td>
+<td>5.92 s</td>
+<td>1.03 s</td>
+</tr>
+</tbody>
+</table>
+<p>Markers and thread mapping cost the workers about 1 ms of CPU per task (a Python HTTP call in a background thread) and the node about 0.25 ms per task, with no makespan effect beyond the spread (c vs b: -1 %). Adding <code>--profile</code> raised the median makespan of these very short tasks by 9.5 % (d vs c), but the ranges overlap (c: 4.31 to 4.98 s, d: 4.70 to 4.99 s) and it was no better before the hook was removed, so treat it as unresolved. 5 ms tasks are the worst case; for tasks of 100 ms or more the plugin cost is negligible.</p>
+<p><strong>Using it selectively.</strong> Without <code>--features ebpf</code>, without <code>--profile</code>, and without markers there is no cost and the report has no <code>code</code> field. A timeline without code-level tracking is simply a workflow with <code>include_timeline</code> on a node that runs without <code>--profile</code> and whose program and Dask workers send no markers. <code>--profile</code> is a node-wide setting: every workflow on that node that requests a timeline is profiled while it runs; there is no per-workflow switch. Markers posted to a workflow that did not request a timeline are refused (<code>409</code>).</p>
+<p><strong>Possible reductions (not implemented):</strong> cap the retained samples; add a per-workflow opt-out.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../PHASE_MARKERS/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Phase markers">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Phase markers
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../HISTORICAL_STORAGE/" class="md-footer__link md-footer__link--next" aria-label="Next: Historical storage">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Historical storage
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

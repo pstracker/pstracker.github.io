@@ -1,0 +1,52 @@
+# Code-level energy evidence: from markers and samples to the cluster report.
+# Source of truth for the diagram embedded in CODE_LEVEL_ENERGY.md.
+# Render: d2 code_level_evidence.d2 code_level_evidence.svg
+direction: down
+
+node: "Node (evidence host)" {
+  markers: "Phase / task markers\n(program, Dask plugin)\nstamped on the node clock" {
+    style.fill: "#e3f2fd"
+  }
+  samples: "eBPF samples\nstack + thread, 99 Hz\n(cumulative -> deltas)" {
+    style.fill: "#e3f2fd"
+  }
+  ledger: "Per-interval allocation rows\nworkflow-owned owner energy\n(the one ledger)" {
+    style.fill: "#e8f5e9"
+  }
+
+  phases: "Phases\ninclusive: nested spans overlap\ntop-level + outside = owner energy"
+  tasks_q: "Task thread known\nAND its samples > 0\nin the interval?" {
+    shape: diamond
+  }
+  tasks_w: "Split by thread CPU samples"
+  tasks_e: "Split by the time each task\nran in the interval"
+  profile: "Profile\nsample share per interval\nstacks + unsampled = owner energy"
+
+  markers -> phases
+  markers -> tasks_q
+  tasks_q -> tasks_w: "yes"
+  tasks_q -> tasks_e: "no"
+  samples -> tasks_q
+  samples -> profile
+  ledger -> phases
+  ledger -> tasks_q: "energy to split"
+  ledger -> profile
+
+  code: "NodeResult.code\nphases, tasks, profile (top entries)\npid/tid are node-local" {
+    style.fill: "#fff8e1"
+  }
+  phases -> code
+  tasks_w -> code
+  tasks_e -> code
+  profile -> code
+}
+
+master: "Master (sums, never recomputes)" {
+  validate: "Drop code of a node whose\nCPU-core ledger was rejected\nor with non-finite values"
+  cluster: "ClusterTotals.code\nsum by name + per-node shares" {
+    style.fill: "#fff8e1"
+  }
+  validate -> cluster
+}
+
+node.code -> master.validate

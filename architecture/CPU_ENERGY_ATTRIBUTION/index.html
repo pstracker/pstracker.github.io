@@ -1,0 +1,1796 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Workflow energy measurement and attribution for Linux hosts">
+      
+      
+      
+        <link rel="canonical" href="https://pstracker.github.io/architecture/CPU_ENERGY_ATTRIBUTION/">
+      
+      
+        <link rel="prev" href="../ARCHITECTURE/">
+      
+      
+        <link rel="next" href="../DRAM_ENERGY_ATTRIBUTION/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>CPU attribution - pstracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cpu-energy-attribution" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pstracker" class="md-header__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pstracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              CPU attribution
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pstracker" class="md-nav__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    pstracker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HTTP_API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/REPORTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/PHASE_MARKERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase markers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/CODE_PROFILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HISTORICAL_STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/DASK_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dask integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HARDWARE_COLLECTOR_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/COMPILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#required-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Required Window
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-contributions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Contributions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measured-budget-allocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measured-Budget Allocation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cpu-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CPU Ownership
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CPU Ownership">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#process-filtering-to-logical-cpu-matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process filtering to logical-CPU matching
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ownership-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ownership Policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cpu-attribution-modes-and-fallback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CPU Attribution Modes And Fallback
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metrics-inventory-cumulative-vs-periodic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metrics Inventory: Cumulative vs Periodic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation-and-known-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation And Known Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DRAM_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../WALL_ENERGY_RECONCILIATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE_LEVEL_ENERGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code-level energy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../POWER_MODEL_ARTIFACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Power model artifact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#required-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Required Window
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-contributions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model Contributions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measured-budget-allocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measured-Budget Allocation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cpu-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CPU Ownership
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CPU Ownership">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#process-filtering-to-logical-cpu-matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process filtering to logical-CPU matching
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ownership-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ownership Policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cpu-attribution-modes-and-fallback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CPU Attribution Modes And Fallback
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metrics-inventory-cumulative-vs-periodic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Metrics Inventory: Cumulative vs Periodic
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation-and-known-gaps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation And Known Gaps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="cpu-energy-attribution">CPU Energy Attribution<a class="headerlink" href="#cpu-energy-attribution" title="Permanent link">&para;</a></h1>
+<p><strong>Architecture:</strong> <code>ARCHITECTURE.md</code></p>
+<p><strong>Implementation checklist:</strong> <code>../development/PLAN.md</code></p>
+<h2 id="contract">Contract<a class="headerlink" href="#contract" title="Permanent link">&para;</a></h2>
+<p>RAPL PP0 is the preferred measured per-socket CPU-core energy budget. The Core CPU Power Model supplies topology-aware contribution weights and, only in <code>auto</code> with complete model evidence but missing PP0, a labelled estimated budget. Scheduler and cgroup evidence assigns contributions to owners. The model does not directly measure process energy.</p>
+<div class="highlight"><pre><span></span><code>measured socket PP0
+  + model terms by logical CPU, physical core, and socket
+  -&gt; normalized measured-energy contributions
+  + matching ownership evidence
+  -&gt; process/cgroup ledger rows
+  -&gt; container and workflow rollups
+</code></pre></div>
+<p>All accounting uses joules. Power is the derived value $P=E/\Delta t$.</p>
+<p>For every socket window:</p>
+<p>$$
+\sum_w E^{PP0}<em>w + E^{PP0}</em>{system_shared}=E^{RAPL}_{PP0}.
+$$</p>
+<h2 id="required-window">Required Window<a class="headerlink" href="#required-window" title="Permanent link">&para;</a></h2>
+<p>The node builds one coherent <code>CpuHardwareWindow</code> from adjacent cumulative source observations. It must contain:</p>
+<div class="highlight"><pre><span></span><code>host, boot, topology, sequence, and monotonic/UTC bounds;
+logical CPU -&gt; physical core -&gt; socket topology;
+APERF, MPERF, TSC, and cache-reference deltas;
+measured PP0 joules per socket;
+source validity, reset/wrap, freshness, and PMU multiplexing quality
+</code></pre></div>
+<p>The initial cadence is one second. Missing evidence is unavailable, not zero. A CPU hotplug or topology change closes the current series. The node's hardware collector publishes one coherent observation per tick; adjacent observations form these windows, and stale or merged views cannot.</p>
+<h2 id="model-contributions">Model Contributions<a class="headerlink" href="#model-contributions" title="Permanent link">&para;</a></h2>
+<p>For logical CPU $i$, let $A_i$, $M_i$, and $Q_i$ be APERF, MPERF, and cache-reference deltas:</p>
+<p>$$
+r_i=\frac{A_i}{M_i}\frac{f_{base}}{f_{ref}},
+\qquad h_i=\max(0,r_i-1),
+\qquad D_i=A_ir_i^2.
+$$</p>
+<p>For physical core $p$:</p>
+<p>$$
+D_p=\max_{i\in p}D_i,
+\qquad
+r_p=\frac{\sum_{i\in p}A_i}{\sum_{i\in p}M_i}
+\frac{f_{base}}{f_{ref}}.
+$$</p>
+<p>The seven fitted terms are:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Term</th>
+<th>Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logical CPU</td>
+<td>Base APERF/frequency</td>
+<td>$\beta_I A_i r_i^2$</td>
+</tr>
+<tr>
+<td>Logical CPU</td>
+<td>Turbo</td>
+<td>$\beta_t A_i h_i$</td>
+</tr>
+<tr>
+<td>Logical CPU</td>
+<td>Cache references</td>
+<td>$\beta_C Q_i r_i^2$</td>
+</tr>
+<tr>
+<td>Physical core</td>
+<td>Dominant SMT</td>
+<td>$\delta_D D_p$</td>
+</tr>
+<tr>
+<td>Physical core</td>
+<td>Active residency</td>
+<td>$\lambda_a T_{a,p}r_p$</td>
+</tr>
+<tr>
+<td>Socket/core</td>
+<td>Flat inactive residency</td>
+<td>$\lambda_{i0}T_{i,p}$</td>
+</tr>
+<tr>
+<td>Socket/core</td>
+<td>Frequency-scaled inactive residency</td>
+<td>$\lambda_{if}T_{i,p}\bar r_s$</td>
+</tr>
+</tbody>
+</table>
+<p>Here $T_{a,p}=\Delta t\,\min!\big(1,\sum_{i\in p}\min(1,M_i/\mathrm{TSC}<em>i)\big)$ is the core's active time (MPERF counts only in C0 and ticks at the TSC rate; summing SMT siblings makes it an upper bound on C0 time when they overlap) and $T</em>{i,p}=\Delta t-T_{a,p}$ is the remaining inactive time. No C-state counters are used. Preserve inactive terms by physical core until any reservation policy is applied.</p>
+<p>The socket prediction is the sum of the seven terms of the contract (the deployed model fits five; the other two coefficients are exactly <code>0.0</code>):</p>
+<p>$$
+\hat E^{PP0}<em>s=\sum</em>{a\in s}c_a.
+$$</p>
+<p>The deployment artifact must identify its schema, model, seven-feature contract, reference/base frequencies, hardware signature, calibration, and preprocessing version. Production inference accepts this artifact and typed windows only; training and CSV replay remain in the experiment tooling.</p>
+<h2 id="measured-budget-allocation">Measured-Budget Allocation<a class="headerlink" href="#measured-budget-allocation" title="Permanent link">&para;</a></h2>
+<p>For each non-negative model score $c_a$ in socket $s$:</p>
+<p>$$
+\widetilde E_a
+=E^{RAPL}<em>{PP0,s}\frac{c_a}{\sum_jc_j}
+=\frac{E^{RAPL}</em>{PP0,s}}{\hat E^{PP0}_s}c_a.
+$$</p>
+<p>This makes the allocated contributions sum exactly to measured PP0. Record the unscaled prediction, scaling factor, and prediction residual:</p>
+<p>$$
+R_{PP0,s}=E^{RAPL}_{PP0,s}-\hat E^{PP0}_s.
+$$</p>
+<p>The residual is diagnostic in measured-budget mode and must not be added to the already distributed budget. Scientific model-contribution reports may show raw terms plus the residual as a separate model-error line.</p>
+<p>If the measured budget is positive but all model scores are zero or invalid, use the configured CPU fallback or leave the budget outside every workflow (<code>non_workflow</code>); never divide by zero. Negative model contributions require an explicitly validated transformation.</p>
+<h2 id="cpu-ownership">CPU Ownership<a class="headerlink" href="#cpu-ownership" title="Permanent link">&para;</a></h2>
+<p>Ownership answers <em>who ran where</em>. It is the evidence that lets the node turn a measured per-CPU contribution into a per-owner allocation; it is not itself an energy estimate. The three ideas must not be conflated:</p>
+<ul>
+<li><strong>Measurement</strong> — how much CPU-core energy was consumed (RAPL PP0 per socket, split per logical CPU by the model). Answers "how much energy was used."</li>
+<li><strong>Ownership</strong> — which process/cgroup/container was executing on each logical CPU and for how long. Answers "whose activity used it."</li>
+<li><strong>Attribution</strong> — combining the two: an owner's share of a CPU's Direct energy, <code>Direct[CPU] x (owner_runtime[CPU] / busy[CPU])</code>.</li>
+</ul>
+<p>The target ownership chain is <code>workflow -&gt; worker -&gt; cgroup -&gt; process/thread -&gt; logical CPU</code>. CPU ownership is specifically the last hop: process/thread activity pinned to a logical CPU over time. The preferred scheduler key is:</p>
+<div class="highlight"><pre><span></span><code>(cgroup_id, host_pid, host_tid, process_start_time, cpu_id)
+</code></pre></div>
+<p>Ownership is a per-period resource, not a property of the model window:
+- The ownership interval must exactly match the model window.
+- Every CPU's active time must be partitioned among explicit owners (idle, kernel, IRQ/softirq, collector, and untracked activity are explicit accounts). Excluding them would bias tracked owners upward.
+- Missing, stale, or invalid ownership evidence is <em>unavailable</em>, not zero: the affected Direct energy stays <code>non_workflow</code> rather than being dropped or silently folded into a tracked owner.
+- A PID may belong to at most one owner in a window; overlapping owner sets must be made disjoint before shares are computed.</p>
+<p><strong>Initial implementation.</strong> The node uses a sampling-based fallback while the migration-safe scheduler collector is built. A global sampler scans <code>/proc</code> threads each <code>OWNERSHIP_SAMPLING_MS</code> (default 100 ms), reads each thread's <code>processor</code> field from <code>/proc/&lt;pid&gt;/task/&lt;tid&gt;/stat</code>, and accumulates CPU-time tick deltas per <code>(pid, logical_cpu)</code>, plus per-CPU non-idle totals from <code>/proc/stat</code>. Cumulative counters are diffed at each period boundary so the ownership window aligns with the adjacent hardware snapshots. Owners are then the tracked PID trees and container PID sets (<code>cgroup.procs</code>); per-CPU Direct energy is split by runtime share with the unowned runtime in <code>non_workflow</code> (baseline terms and fully idle CPUs are <code>system_shared</code>), and each physical core's shared-active energy is split the same way using runtime and busy time summed over its SMT siblings:</p>
+<p>$$
+s_{g,c}=\frac{R_{g,c}}{B_c},
+\qquad
+E_{g,c}=\widetilde E^{direct}<em>c\cdot s</em>{g,c},
+\qquad
+E^{resid}_c=\widetilde E^{direct}<em>c\left(1-\min\left(1,\sum_g s</em>{g,c}\right)\right).
+$$</p>
+<p><code>/proc</code> sampling is migration-coarse: a thread sampled at 100 ms that migrates between two CPUs loses placement accuracy, and a PID observed only at period end is attributed to the container that owned it then. When per-thread <code>processor</code> is unavailable the sampler still accumulates a placement-independent per-PID CPU-time total, and the allocator splits the measured PP0 by whole-machine CPU time (<code>runtime_share_machine_wide</code>) instead of per-CPU runtime. The migration-safe <code>sched_switch</code> runtime collector is the preferred source that replaces this fallback without changing the allocation math.</p>
+<h3 id="process-filtering-to-logical-cpu-matching">Process filtering to logical-CPU matching<a class="headerlink" href="#process-filtering-to-logical-cpu-matching" title="Permanent link">&para;</a></h3>
+<p>Two independent loops cooperate to match a tracked workflow to the logical CPUs it ran on. The collector loop decides <em>which PIDs are tracked</em> (process filtering); the ownership loop turns that filtered set into <em>per-CPU runtime evidence</em> (matching). They touch only at <code>set_tracked_pids</code>.</p>
+<div class="highlight"><pre><span></span><code>[collector loop]   /proc/&lt;pid&gt;/stat ppid scan (discover_process_trees)
+        |          root -&gt; descendant tree; only ppid is read
+        v
+   lean tree refresh of tracked PIDs only (collect_tree_metrics)
+        |          cpu %, memory, IO, threads
+        v
+   build_attribution_owners  (root + descendants) -&gt; pid-to-owner map
+        |
+        +----------------- set_tracked_pids(owner pids) scopes the sampler
+        v
+[ownership loop]   every OWNERSHIP_SAMPLING_MS (100 ms default)
+        |          reads /proc/&lt;pid&gt;/task/&lt;tid&gt;/stat for tracked PIDs only:
+        |          per-thread (utime + stime) deltas + processor field
+        v
+   per-(pid, logical_cpu) runtime ticks   +   per-CPU busy totals (/proc/stat)
+        |
+        v
+   diff at workflow end  -&gt;  (pid, logical_cpu) ownership window
+        |
+        v
+[allocate_window]   owner share = owner_runtime[logical_cpu] / busy[logical_cpu]
+        |           Direct PP0[logical_cpu] x owner share -&gt; owner
+        |           shared-active PP0[core] x owner share over siblings -&gt; owner
+        v           baseline, idle CPU -&gt; system_shared; unowned runtime -&gt; non_workflow
+   conserved ledger row (reconciles to measured PP0)
+</code></pre></div>
+<ul>
+<li><strong>Process filtering</strong> runs on the collector cadence. <code>discover_process_trees</code> scans <code>/proc</code> once (ppid per entry), then <code>collect_tree_metrics</code> refreshes only those PIDs with a lean refresh kind. Filtering is reliability-first: a child is visible from the first tick it is alive, so short-lived processes stay in the owner set.</li>
+<li><strong>Matching to logical CPU</strong> runs at <code>OWNERSHIP_SAMPLING_MS</code> on a background loop. For each tracked PID it reads every thread's <code>processor</code> field and accumulates <code>(pid, logical_cpu)</code> runtime ticks; the global per-CPU busy totals come from <code>/proc/stat</code>. A PID not in the filtered set is never matched, so its Direct energy falls to <code>non_workflow</code>.</li>
+<li><strong>Following workflow children.</strong> A workflow selected by explicit PIDs (<code>selection.process.pids</code>) owns their descendants. The collector loop finds them by parent PID and keeps a reparented descendant it has already seen, so a double-forked process stays owned. The ownership loop also follows those processes. Each pass first reads <code>/proc/&lt;pid&gt;/task/&lt;tid&gt;/children</code> for every thread of a followed process, since the kernel lists a child under the thread that forked it. It then tracks and follows any new child, and reports the child to the workflow before it reads threads. So a child is sampled from the pass it is found in, ≤ 100 ms after it starts, instead of from the next collector tick. Above 256 followed threads it looks for children only every fifth pass. PIDs 1 and 2 are never followed. A discovered child is also added to the open intervals at once. Each new interval starts with the tick's owners plus every owner that joined or ran in the interval before, so a process that exits before the next tick keeps its runtime. A thread that started after the previous pass began counts in full from its first sample, by its <code>/proc</code> start time. Only the runtime after a process's last sample (~50 ms on average) is lost. A root whose own cgroup holds only the workflow's processes is followed by cgroup instead (cgroup mode, recorded as <code>membership</code> in the ownership summary). Each pass lists that cgroup and the cgroups below it, which also catches a double-forked process the tree loses. Pod and <code>container_names</code> cgroups are followed the same way. Each pass also reads a followed cgroup's <code>cpu.stat</code> <code>usage_usec</code>; a cgroup-mode root reports it for the workflow (<code>cgroup_cpu_s</code>) next to the CPU time the samples saw of its processes (<code>sampled_cpu_s</code>). The difference is runtime the samples missed: after a process's last sample, or of processes that started and exited between passes. Each pass adds it to the runtime of the cgroup's processes that ran in that pass (or in the last pass any ran), in proportion to their ticks on each CPU, and reports it as <code>spread_cpu_s</code>. So in cgroup mode a workflow's runtime matches the kernel's total, placed by its sampled per-core split. The sampler keeps each tracked thread's <code>stat</code> file, and each followed thread's <code>children</code> file, open and re-reads it from offset 0 each pass (~3 µs per thread instead of ~9 µs to open and read), holding at most half its open-file limit in all, which it raises to the hard limit at start.</li>
+<li>The two cadences are independent. Filtering changes <em>which</em> PIDs are matched; the ownership interval changes <em>how accurately</em> a matched thread's CPU is placed (migration-coarse sampling). <code>allocate_window</code> combines the ownership window with the model window; the allocation math is unchanged by either knob.</li>
+</ul>
+<h2 id="ownership-policies">Ownership Policies<a class="headerlink" href="#ownership-policies" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Contribution</th>
+<th>Preferred ownership</th>
+<th>Initial fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base, turbo</td>
+<td>Per-cgroup-per-CPU cycles/reference cycles</td>
+<td>Scheduler runtime on that logical CPU</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>Per-cgroup-per-CPU cache references</td>
+<td>Scheduler runtime on that logical CPU</td>
+</tr>
+<tr>
+<td>Dominant SMT</td>
+<td>Activity across both siblings</td>
+<td>MPERF or runtime share across the physical core</td>
+</tr>
+<tr>
+<td>Active residency</td>
+<td>Overlap-aware active owners across both siblings</td>
+<td>Physical-core runtime share</td>
+</tr>
+<tr>
+<td>Inactive baseline</td>
+<td>No causal owner</td>
+<td><code>system_shared</code>, or recorded core reservation in operational reports</td>
+</tr>
+</tbody>
+</table>
+<p>The ownership interval must exactly match the model window. <code>/proc</code> CPU time and cgroup <code>cpu.stat</code> are coarse fallbacks because they lose migration and topology; the node's periodic path currently uses the <code>/proc</code> runtime-share fallback described above, and cgroup <code>cpu.stat</code> remains whole-cgroup only (no per-CPU breakdown). The preferred scheduler key is:</p>
+<div class="highlight"><pre><span></span><code>(cgroup_id, host_pid, host_tid, process_start_time, cpu_id)
+</code></pre></div>
+<p>Idle, kernel, IRQ/softirq, collector, untracked, and failed-join activity participates as explicit owners. Excluding it would bias tracked workflows upward.</p>
+<p>Physical-core terms are allocated once across both SMT siblings. For overlap-aware active residency:</p>
+<p>$$
+u_{g,p}=\int\frac{I_{g,p}(t)}{N_p(t)}dt,
+\qquad
+E^{residency}<em>{g,p}=\widetilde E^{residency}<em>p
+\frac{u</em>{g,p}}{\sum_j u</em>{j,p}}.
+$$</p>
+<p>$I_{g,p}(t)$ indicates that owner $g$ runs on either sibling and $N_p(t)$ is the number of simultaneous owners. Runtime share is acceptable initially but cannot distinguish simultaneous from alternating work.</p>
+<p>In activity-attributed reports, inactive energy remains <code>system_shared</code>. An operational report may allocate it by physical-core reservation and window overlap. Any unreserved remainder stays shared and is not renormalized among active workflows.</p>
+<h2 id="worked-example">Worked Example<a class="headerlink" href="#worked-example" title="Permanent link">&para;</a></h2>
+<p>Consider one one-second socket window with two SMT siblings. The coefficients are illustrative calibration-host values, not portable defaults.</p>
+<div class="highlight"><pre><span></span><code>Measured PP0:       11.000 J
+Reference/base:     3.6 GHz
+Deep-state time:    0.1 s
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Counter</th>
+<th style="text-align: right;">CPU 0</th>
+<th style="text-align: right;">CPU 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>APERF</td>
+<td style="text-align: right;">$2.4\times10^9$</td>
+<td style="text-align: right;">$0.8\times10^9$</td>
+</tr>
+<tr>
+<td>MPERF</td>
+<td style="text-align: right;">$2.0\times10^9$</td>
+<td style="text-align: right;">$1.0\times10^9$</td>
+</tr>
+<tr>
+<td>Cache references</td>
+<td style="text-align: right;">$40\times10^6$</td>
+<td style="text-align: right;">$10\times10^6$</td>
+</tr>
+</tbody>
+</table>
+<p>These inputs give $r_0=1.2$, $r_1=0.8$, and the following raw model output:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th style="text-align: right;">Raw score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU 0 direct turbo and cache</td>
+<td style="text-align: right;">3.391 J</td>
+</tr>
+<tr>
+<td>CPU 1 direct turbo and cache</td>
+<td style="text-align: right;">0.246 J</td>
+</tr>
+<tr>
+<td>Physical-core dominant SMT</td>
+<td style="text-align: right;">4.442 J</td>
+</tr>
+<tr>
+<td>Physical-core active residency</td>
+<td style="text-align: right;">2.020 J</td>
+</tr>
+<tr>
+<td>Inactive baseline</td>
+<td style="text-align: right;">0.017 J</td>
+</tr>
+<tr>
+<td><strong>Prediction</strong></td>
+<td style="text-align: right;"><strong>10.117 J</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Normalize with $11.000/10.117=1.0873$:</p>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th style="text-align: right;">Measured-budget allocation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU 0 direct</td>
+<td style="text-align: right;">3.687 J</td>
+</tr>
+<tr>
+<td>CPU 1 direct</td>
+<td style="text-align: right;">0.268 J</td>
+</tr>
+<tr>
+<td>Physical-core shared</td>
+<td style="text-align: right;">7.026 J</td>
+</tr>
+<tr>
+<td>Inactive baseline</td>
+<td style="text-align: right;">0.019 J</td>
+</tr>
+<tr>
+<td><strong>Measured PP0</strong></td>
+<td style="text-align: right;"><strong>11.000 J</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Assume scheduler runtime assigns CPU 0 to process A for 75% and B for 25%, CPU 1 to C, and physical-core runtime shares (owner runtime over busy time summed across both siblings) are A/B/C = 60%/20%/20%. The resulting ledger is:</p>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th style="text-align: right;">Direct</th>
+<th style="text-align: right;">Shared active</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process A</td>
+<td style="text-align: right;">2.765 J</td>
+<td style="text-align: right;">4.216 J</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6.981 J</td>
+</tr>
+<tr>
+<td>Process B</td>
+<td style="text-align: right;">0.922 J</td>
+<td style="text-align: right;">1.405 J</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.327 J</td>
+</tr>
+<tr>
+<td>Process C</td>
+<td style="text-align: right;">0.268 J</td>
+<td style="text-align: right;">1.405 J</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.673 J</td>
+</tr>
+<tr>
+<td><code>system_shared</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.019 J</td>
+<td style="text-align: right;">0.019 J</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>3.955 J</strong></td>
+<td style="text-align: right;"><strong>7.026 J</strong></td>
+<td style="text-align: right;"><strong>0.019 J</strong></td>
+<td style="text-align: right;"><strong>11.000 J</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The unscaled prediction residual is $11.000-10.117=0.883$ J. It remains a diagnostic and is not added to this ledger.</p>
+<p>If A and B each occupy one SMT sibling for a full window, each may show 100% CPU utilization. They still split each physical-core contribution; copying that contribution to both processes would double-count it.</p>
+<p>Process rows are aggregated rather than recalculated:</p>
+<div class="highlight"><pre><span></span><code>process -&gt; cgroup/container/pod -&gt; workflow -&gt; distributed workflow
+</code></pre></div>
+<h2 id="cpu-attribution-modes-and-fallback">CPU Attribution Modes And Fallback<a class="headerlink" href="#cpu-attribution-modes-and-fallback" title="Permanent link">&para;</a></h2>
+<p>The node resolves two independent dimensions: <strong>budget source</strong> (measured PP0, then a model estimate if the PP0 window is missing) and <strong>allocation method</strong> (model contributions, per-CPU runtime share, or whole-machine CPU time). There is no proportional per-tick fallback. The node's CPU method (<code>--cpu-attribution-method</code>, <code>ATTRIBUTION_CPU_METHOD</code>, <code>[attribution.cpu].method</code>) is <code>auto</code> or one exact policy id. <code>auto</code> (the default) probes the host, degrades with a recorded <code>fallback_reason</code>, and permits a model budget estimate only with complete perf/MSR evidence on every adjacent tick and a model loaded from the power-model bundle. An explicit <code>core_cpu_model_pp0_v1</code> (which needs the bundle) or <code>runtime_share_pp0_v1</code> fails at startup when the node lacks PP0 RAPL plus perf, and never substitutes an estimate for missing PP0. <code>runtime_share_pp0_v1</code> builds no CPU model. DRAM is selected separately (see <code>DRAM_ENERGY_ATTRIBUTION.md</code>); neither method changes the other domain's policy or its estimate.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Applied policy</th>
+<th>Internal family</th>
+<th>Trigger</th>
+<th>Allocation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Model over hardware</td>
+<td><code>core_cpu_model_pp0_v1</code></td>
+<td><code>model</code></td>
+<td>Perf (PMU/MSR) and RAPL PP0 available, and per-logical-CPU ownership placement is present</td>
+<td>Core CPU Power Model (seven-key contract, five active terms) normalized to measured per-socket PP0; owners split Direct terms by per-CPU runtime share and shared-active terms by physical-core runtime share; baseline terms and fully idle CPUs stay <code>system_shared</code>, and the runtime of busy CPUs no owner holds is <code>non_workflow</code></td>
+</tr>
+<tr>
+<td>2. CPU-times over PP0</td>
+<td><code>runtime_share_pp0_v1</code></td>
+<td><code>runtime_share</code></td>
+<td>RAPL PP0 available but no perf or no model, or runtime share was requested</td>
+<td>Whole PP0 budget split by per-CPU busy time (<code>/proc/stat</code>), then owners by sampled runtime share; the unowned share is <code>non_workflow</code>, and only a socket observed fully idle is <code>system_shared</code> (the budget goes to busy CPUs, so an idle CPU's share is not separated). Planned: set the profiled <code>P_T1_idle * dt</code> aside as <code>system_shared</code> before the split, which needs the profile to record each domain's idle power; today nothing is set aside</td>
+</tr>
+<tr>
+<td>2b. Whole-machine CPU-times over PP0</td>
+<td><code>runtime_share_machine_wide_v1</code> in the report</td>
+<td><code>runtime_share_machine_wide</code> internally</td>
+<td>RAPL PP0 available but per-logical-CPU placement is unavailable</td>
+<td>PP0 budget split by each owner's whole-machine CPU time over total busy time; untracked activity is <code>non_workflow</code>; a machine sampled as idle is <code>system_shared</code>, and without samples the budget is <code>non_workflow</code></td>
+</tr>
+<tr>
+<td>3. Model-estimated budget</td>
+<td>Any of the three applied policies above</td>
+<td><code>model</code>, <code>runtime_share</code>, or <code>runtime_share_machine_wide</code> internally</td>
+<td>In <code>auto</code>, no complete PP0 window but full model evidence and a loaded model</td>
+<td>Use the unscaled positive per-socket model prediction as the budget and apply the available ownership method; label <code>energy_source: model_estimated</code></td>
+</tr>
+<tr>
+<td>4. No attribution</td>
+<td>—</td>
+<td>—</td>
+<td>Neither a complete PP0 budget nor a valid model prediction</td>
+<td>CPU domain reported unavailable; never a fabricated zero</td>
+</tr>
+</tbody>
+</table>
+<p>A workflow carries the policy the client <em>requested</em> (<code>core_cpu_model_pp0_v1</code> or <code>runtime_share_pp0_v1</code>); each node reports the method it <em>applied</em> as <code>allocation_policy</code> and its independent budget provenance as <code>energy_source</code>. The internal algorithm family (<code>allocation_tier</code> in node diagnostics, a legacy name for what the applied policy already identifies) is not an evidence tier. When the preferred model cannot be applied, the report records <code>fallback_reason</code> (<code>full_hardware_unavailable</code>, <code>model_unavailable</code>, <code>model_evaluation_failed</code>, or <code>ownership_unavailable</code>). Requesting runtime share is never upgraded to the model policy. Falling from the model policy to mode 2b because placement is missing records <code>ownership_unavailable</code>; requesting runtime share and landing in 2b is not a fallback from the requested runtime-share intent (the reported method still names the weaker whole-machine proxy).</p>
+<p>The two dimensions and the conditions that select each mode:</p>
+<p><img alt="CPU attribution fallback" src="../diagrams/cpu_attribution_fallback.svg" /></p>
+<p>Diagram source: <a href="../diagrams/cpu_attribution_fallback.d2"><code>diagrams/cpu_attribution_fallback.d2</code></a>. A valid budget with no usable ownership/allocation evidence terminates in <code>cpu_non_workflow_v1</code> (the whole socket budget stays outside every workflow: <code>non_workflow</code>, except an idle floor the policy knows, which is <code>system_shared</code>); a socket with neither a valid measured nor a valid estimated budget is explicitly unavailable, not zero, and the whole domain is omitted if no socket has a valid budget.</p>
+<p>The v4 workflow report has one conserved <code>cpu_core.sockets[]</code> row per budgeted socket. Measured rows carry <code>energy_source: measured_rapl_cpu_core</code>; estimated rows carry <code>energy_source: model_estimated</code>. Each socket row identifies its applied policy and optional fallback reason. <code>cpu_core</code> retains the numeric node sum but has no single source or policy; <code>unavailable_sockets[]</code> lists known unbudgeted sockets without joules. Wall reconciliation subtracts only measured socket budgets, even when a node combines measured and estimated sockets.</p>
+<p>The daemon/standalone path allocates on one host-wide grid (<code>ARCHITECTURE.md</code> §5.4). A <strong>host interval</strong> closes at every <code>ATTRIBUTION_INTERVAL_MS</code> boundary (default 1000 ms, the window length the model was fit on) and at every workflow start or end reading. Each host interval is allocated once, on the hardware thread, with the same conserved allocation for every workflow with the same settings. A workflow's ledger is the sum of the host intervals inside its window, finalized at workflow end (spawned command exit or daemon stop); all tiers run that same finalization. Evaluating the nonlinear terms per interval avoids scoring one long mixed load/idle window outside the model's training regime.</p>
+<ul>
+<li><strong>Short intervals.</strong> A host interval shorter than 100 ms (usually the sliver between a workflow edge and the next boundary) is allocated with <code>runtime_share_pp0_v1</code>, not the model. It has too few <code>/proc</code> ticks for the model, and it is far outside the 1 s training window. The interval's row records runtime share as its applied policy. It does not label the workflow's merged row (see below), unless every interval of the workflow was short.</li>
+<li>
+<p><strong>Late and oversized intervals.</strong> An interval closed by a scheduled reading past its boundary is flagged late and allocated normally. One longer than two attribution intervals is not allocated: its CPU budget is unavailable, so the workflow's CPU domain is unavailable. Both counts are logged at workflow end (<code>workflow ledger from the host grid</code>), not reported. A domain that is unavailable in any interval (for example after a counter reset) is unavailable for the workflow, so a total is never silently partial. A merged row takes its policy, fallback reason and ownership quality from the weakest interval that allocated. Two kinds of interval add their joules but don't label the merged row:</p>
+</li>
+<li>
+<p><strong>No ownership evidence.</strong> The interval's whole budget stays outside the workflow (<code>cpu_non_workflow_v1</code>): <code>non_workflow</code>, except an idle floor the policy knows, which is <code>system_shared</code>. The node logs how many such intervals a workflow had and their joules (<code>cpu_unowned_intervals</code>, <code>cpu_unowned_j</code>).</p>
+</li>
+<li><strong>Short intervals.</strong> These are allocated by runtime share, as described above. Their count is logged as <code>short</code>.</li>
+</ul>
+<p>A row made only of such intervals keeps their labels: <code>cpu_non_workflow_v1</code> with <code>ownership_unavailable</code>, or runtime share.</p>
+<p>The CPU model comes only from the per-host power-model bundle (<code>--power-model-bundle</code>, <code>POWER_MODEL_BUNDLE_PATH</code>, <code>[attribution].bundle_path</code>), which must load and match the live host. There is no embedded default model: without a bundle <code>auto</code> runs on runtime share and records <code>model_unavailable</code>, and an explicit <code>core_cpu_model_pp0_v1</code> refuses to start. See <code>POWER_MODEL_ARTIFACT.md</code>.</p>
+<p>Each downgrade records missing evidence, the applied policy and tier, the <code>fallback_reason</code>, capability level, and uncertainty. A CPU fallback never changes another domain's policy.</p>
+<h2 id="metrics-inventory-cumulative-vs-periodic">Metrics Inventory: Cumulative vs Periodic<a class="headerlink" href="#metrics-inventory-cumulative-vs-periodic" title="Permanent link">&para;</a></h2>
+<p>No metric is collected <em>only</em> at window start/end. Every hardware source is a cumulative counter since its fd was opened; start/end is a reading pattern that diffs the counters over an arbitrary window. The daemon/standalone measured path accumulates wrap-corrected deltas between adjacent readings into host intervals, allocates each once, and sums the intervals inside a workflow's window into its ledger at the end of the workflow. One whole-window accumulator per workflow supplies the window's ownership and a logged cross-check. Ownership is always sampled continuously during a window; it is never read strictly at the two endpoints (a short-lived thread that exits mid-window would otherwise be lost).</p>
+<p><strong>Cumulative counters — delta over any window:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Cadence</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAPL PP0</td>
+<td><code>hardware_collector_interval_ms</code> (1000 ms default)</td>
+<td>Per-socket core-domain <code>energy_uj</code></td>
+</tr>
+<tr>
+<td>Core PMU</td>
+<td><code>hardware_collector_interval_ms</code> (1000 ms default)</td>
+<td>Per-logical-CPU cache references (multiplexing-corrected)</td>
+</tr>
+<tr>
+<td>MSR</td>
+<td><code>hardware_collector_interval_ms</code> (1000 ms default)</td>
+<td>Per-logical-CPU TSC, APERF, MPERF; TSC is the active-time denominator</td>
+</tr>
+<tr>
+<td>Core C-state</td>
+<td><code>hardware_collector_interval_ms</code> (1000 ms default)</td>
+<td>Per-logical-CPU C3/C6/C7 residency where the <code>cstate_core</code> PMU exists; evidence only, not a model input</td>
+</tr>
+<tr>
+<td>Ownership (per-PID-per-CPU)</td>
+<td><code>ownership_sampling_ms</code> (100 ms default)</td>
+<td><code>utime+stime</code> tick deltas per <code>(pid, cpu)</code>, per-CPU busy from <code>/proc/stat</code></td>
+</tr>
+</tbody>
+</table>
+<p>The node collects the fields the Core CPU Power Model consumes plus the DRAM evidence (DRAM RAPL, uncore IMC reads/writes, per-CPU cache misses; see <code>DRAM_ENERGY_ATTRIBUTION.md</code>) and package RAPL as a diagnostic. Package C-state, L1/L2/L3/TLB cache hierarchy, thermal margin, and the other non-model PMU events are out of scope for node collection; the standalone <code>perf-collector</code> binary (<code>pstracker-collector</code> crate) records the broader experiment schema.</p>
+<p><strong>Instantaneous / per-tick values (not window-delta):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Cadence</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System</td>
+<td><code>interval_secs</code></td>
+<td>CPU %, memory used/total, swap (via <code>sysinfo</code>)</td>
+</tr>
+<tr>
+<td>Process trees</td>
+<td><code>interval_secs</code></td>
+<td>Per-process cpu %, memory, vmem, threads, disk I/O (delta-accumulated), optional per-PID PMU counters</td>
+</tr>
+<tr>
+<td>Snapshot RAPL</td>
+<td><code>interval_secs</code></td>
+<td>Cumulative <code>energy_uj</code> map keyed <code>&lt;domain&gt;-&lt;socket&gt;</code>; from the hardware observation when the collector runs, else a sysfs reader</td>
+</tr>
+<tr>
+<td>GPU / smart plug</td>
+<td><code>interval_secs</code></td>
+<td>Instantaneous power W; smart plug also carries cumulative joules (persisted)</td>
+</tr>
+<tr>
+<td>Containers / K8s / VMs</td>
+<td><code>interval_secs</code></td>
+<td>cpu %, memory, counters</td>
+</tr>
+</tbody>
+</table>
+<p>Derived power values (<code>W</code>) are instantaneous per-cadence and never window-delta themselves; energy attribution always works in joules from cumulative counters.</p>
+<h2 id="validation-and-known-gaps">Validation And Known Gaps<a class="headerlink" href="#validation-and-known-gaps" title="Permanent link">&para;</a></h2>
+<p>Required tests cover:</p>
+<ul>
+<li>Python/Rust numerical parity for all seven terms.</li>
+<li>Asymmetric SMT, separate-core, multi-socket, zero-activity, and missing-evidence fixtures.</li>
+<li>Counter wrap/reset, CPU hotplug, PMU multiplexing, migration, and identity reuse.</li>
+<li>Conservation, equivalent-owner swaps, repeated runs, and held-out hosts.</li>
+<li>Live versus offline replay and fallback transitions at window boundaries.</li>
+</ul>
+<p>Current Rust code implements the seven-key decomposition (five active terms in the deployed model), positive-score PP0 normalization, and the node attribution path: owner-scoped <code>/proc</code> ownership sampling, per-interval accumulation of wrap-corrected hardware evidence, a whole-machine CPU-time ownership proxy when per-logical-CPU placement is unavailable, and a conserved allocation to PID and container owners per attribution interval, summed at workflow end (model, per-CPU runtime-share, or whole-machine runtime-share tier). The model tier allocates Direct terms per logical CPU and shared-active terms per physical core by runtime share; it does not yet use the overlap-aware integral above, so it cannot distinguish simultaneous from alternating sibling work. Production work still must align the inactive-frequency proxy with training, retain inactive terms per physical core, strengthen evidence validation, build continuous coherent windows at a fixed cadence, and replace <code>/proc</code> ownership sampling with migration-safe scheduler ownership.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ARCHITECTURE/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../DRAM_ENERGY_ATTRIBUTION/" class="md-footer__link md-footer__link--next" aria-label="Next: DRAM attribution">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                DRAM attribution
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

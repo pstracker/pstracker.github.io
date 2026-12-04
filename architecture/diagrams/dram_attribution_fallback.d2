@@ -1,0 +1,77 @@
+# DRAM attribution fallback: budget-source axis and activity-proxy axis.
+# Source of truth for the diagram embedded in DRAM_ENERGY_ATTRIBUTION.md.
+# Render: d2 dram_attribution_fallback.d2 dram_attribution_fallback.svg
+direction: down
+
+socket: "DRAM socket (resolved per socket)" {
+  shape: oval
+}
+
+rapl_q: "Measured DRAM RAPL delta valid?" {
+  shape: diamond
+}
+socket -> rapl_q
+
+budget_measured: "Budget source: measured_rapl_dram" {
+  style.fill: "#e8f5e9"
+}
+rapl_q -> budget_measured: "yes"
+
+imc_q: "auto mode\nAND DRAM power model loaded\nAND socket IMC evidence complete?" {
+  shape: diamond
+}
+rapl_q -> imc_q: "no"
+
+budget_model: "Budget source: model_estimated" {
+  style.fill: "#fff8e1"
+}
+imc_q -> budget_model: "yes"
+
+unavailable: "Unavailable socket\nlisted in unavailable_sockets[]\n(no joules; never zero)" {
+  style.fill: "#fce4ec"
+}
+imc_q -> unavailable: "no"
+
+proxy_q: "Ownership samples > 0\nAND socket cache-miss evidence complete\nAND total misses > 0?" {
+  shape: diamond
+}
+budget_measured -> proxy_q
+budget_model -> proxy_q
+
+tier_miss: "dram_miss_weighted_runtime_v1" {
+  style.fill: "#e3f2fd"
+}
+proxy_q -> tier_miss: "yes"
+
+runtime_q: "Per-CPU runtime ownership available?" {
+  shape: diamond
+}
+proxy_q -> runtime_q: "no\n(cache_misses_unusable)"
+
+tier_runtime: "dram_runtime_share_v1" {
+  style.fill: "#e3f2fd"
+}
+runtime_q -> tier_runtime: "yes"
+
+rss_q: "Time-weighted RSS evidence available?" {
+  shape: diamond
+}
+runtime_q -> rss_q: "no\n(runtime_unavailable)"
+
+tier_rss: "dram_memory_usage_v1\n(host-level share per socket; weak)" {
+  style.fill: "#e3f2fd"
+}
+rss_q -> tier_rss: "yes"
+
+system_shared: "dram_non_workflow_v1\ndynamic budget stays non_workflow" {
+  shape: rectangle
+  style.fill: "#fce4ec"
+}
+rss_q -> system_shared: "no"
+
+baseline: "Baseline decomposition (independent of the proxy axis)\napplies to either budget source\npower-model bundle loaded -> fitted duration term to system_shared\nno bundle -> baseline 0, whole budget dynamic" {
+  shape: rectangle
+  style.fill: "#f3e5f5"
+}
+budget_measured -> baseline
+budget_model -> baseline

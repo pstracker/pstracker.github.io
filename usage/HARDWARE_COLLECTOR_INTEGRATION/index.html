@@ -1,0 +1,1405 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Workflow energy measurement and attribution for Linux hosts">
+      
+      
+      
+        <link rel="canonical" href="https://pstracker.github.io/usage/HARDWARE_COLLECTOR_INTEGRATION/">
+      
+      
+        <link rel="prev" href="../DASK_INTEGRATION/">
+      
+      
+        <link rel="next" href="../COMPILE/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Hardware collector - pstracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#node-cpudram-hardware-collector" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pstracker" class="md-header__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pstracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Hardware collector
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pstracker" class="md-nav__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    pstracker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HTTP_API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REPORTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PHASE_MARKERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase markers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE_PROFILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../HISTORICAL_STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DASK_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dask integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#observations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#standalone-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standalone Collector
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collector-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collector Output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enablement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enablement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#source-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source Ownership
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COMPILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/CPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/DRAM_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/GPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/WALL_ENERGY_RECONCILIATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/CODE_LEVEL_ENERGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code-level energy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/POWER_MODEL_ARTIFACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Power model artifact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#observations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#standalone-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standalone Collector
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#collector-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collector Output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enablement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Enablement
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#source-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Source Ownership
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="node-cpudram-hardware-collector">Node CPU/DRAM Hardware Collector<a class="headerlink" href="#node-cpudram-hardware-collector" title="Permanent link">&para;</a></h1>
+<p>The Linux hardware sources live in the <code>pstracker-collector</code> crate, which has two users.
+The <code>pstracker-rs</code> node runs a configured set of them in-process, in the node daemon and in <code>--output</code> standalone mode, on a dedicated <code>pstracker-hardware</code> thread, for measured CPU and DRAM attribution.
+The <code>perf-collector</code> binary runs the same sources as a standalone process. <code>pstracker-profiler</code> carries the same collector as a hidden <code>collector</code> subcommand and runs itself as a child process for host profiling, so profiling needs no separate binary; <code>--collector</code> or <code>$PERF_COLLECTOR</code> can point at a <code>perf-collector</code> instead.
+Which sources run, how often, and where their observations go is configuration, not code.</p>
+<h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
+<p>The collector acquires exactly the evidence the Core CPU Power Model and the DRAM attribution need:</p>
+<ul>
+<li>Per-socket RAPL PP0 (core-domain) energy — the measured CPU budget. On AMD it is the sum of the per-core <code>power_core/energy-core</code> perf counters (kernel 6.13+); the AMD powercap <code>core</code> zone measures only core 0 and is never used. An AMD host without the <code>power_core</code> PMU has no PP0.</li>
+<li>Per-socket RAPL DRAM-domain energy — the measured DRAM budget, discovered by the domain <code>name</code> (<code>dram</code>/<code>ram</code>) with the domain's own wrap range.</li>
+<li>Per-logical-CPU APERF, MPERF, and TSC.</li>
+<li>Per-logical-CPU cache references and LLC/cache misses.</li>
+<li>Per-socket uncore IMC read/write traffic (provisional DRAM proxy and DRAM model fallback evidence).</li>
+<li>Per-physical-core C3/C6/C7 residency, where the <code>cstate_core</code> PMU exists (recorded evidence, not a model input).</li>
+<li>Logical CPU -&gt; physical core -&gt; socket topology.</li>
+</ul>
+<p>The crate has further sources that the node does not enable: process sampling, per-cgroup CPU time, per-device disk counters, package C-states, and the external wall plug.
+The standalone binary uses them for host profiling.
+The PP0 modeling and per-core calibration tooling that produces the model artifact is <code>pstracker-profiler</code>.</p>
+<p>Every counter is cumulative since its source was opened; consumers delta adjacent observations. A source that cannot be opened is reported as unavailable, and a read failure is never converted to zero. Observation delivery to the attribution boundary is ordered and gap-detected, so active windows see adjacent hardware ticks even when the outer collector loop runs slower than the hardware cadence.</p>
+<h2 id="observations">Observations<a class="headerlink" href="#observations" title="Permanent link">&para;</a></h2>
+<p>Each hardware tick produces one coherent <code>CpuHardwareObservation</code> containing all enabled sources sampled at the same instant. Observations are never merged from stale per-source windows, so adjacent observations form valid accounting windows for the attribution boundary. CPU and DRAM validity are independent: a DRAM RAPL reset or gap invalidates only the affected socket's DRAM budget, never a valid CPU window, and vice versa.</p>
+<p>The raw observation is internal to the node: it is not exposed through the HTTP API. <code>GET /metrics/attribution</code> reports the conserved measured CPU-core allocation for the running or finalized workflow.</p>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<p>Each source is registered by name in <code>collector/src/source.rs</code> and is configured by a <code>SourceSpec</code>: <code>enabled</code>, <code>required</code>, <code>every_ms</code>, and any options the source defines.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Observation field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rapl</code></td>
+<td><code>pp0</code>, <code>package</code></td>
+<td>Per-socket core (PP0) and whole-socket energy, each with its own wrap range.</td>
+</tr>
+<tr>
+<td><code>dram_rapl</code></td>
+<td><code>dram</code></td>
+<td>Per-socket DRAM energy. Separate from <code>rapl</code> because a host without PP0 can still expose DRAM.</td>
+</tr>
+<tr>
+<td><code>msr</code></td>
+<td><code>msr</code></td>
+<td>APERF, MPERF, TSC, and the cpufreq base frequency.</td>
+</tr>
+<tr>
+<td><code>core_pmu</code></td>
+<td><code>core_pmu</code></td>
+<td>Cycles and instructions, opened as a perf group per CPU.</td>
+</tr>
+<tr>
+<td><code>cache_refs</code></td>
+<td><code>cache_refs</code></td>
+<td>Cache references per CPU.</td>
+</tr>
+<tr>
+<td><code>cache_misses</code></td>
+<td><code>cache_misses</code></td>
+<td>LLC/cache misses per CPU; optional evidence.</td>
+</tr>
+<tr>
+<td><code>cstate</code></td>
+<td><code>core_cstate</code>, <code>pkg_cstate</code></td>
+<td>Core C3/C6/C7 and, unless <code>package</code> is <code>false</code>, package C-state residency.</td>
+</tr>
+<tr>
+<td><code>imc</code></td>
+<td><code>imc</code></td>
+<td>Uncore memory-controller reads and writes per controller; <code>requests</code> adds the IA, GT and I/O request counters.</td>
+</tr>
+<tr>
+<td><code>external_power</code></td>
+<td><code>external_power</code></td>
+<td>Tapo P110 wall plug; takes <code>device_ip</code>, <code>username</code>, <code>password</code> or the <code>SMART_PLUG_P110_*</code> variables.</td>
+</tr>
+<tr>
+<td><code>process</code>, <code>cgroup</code>, <code>disk</code></td>
+<td><code>process</code>, <code>cgroup</code>, <code>disk</code></td>
+<td>Per-process activity, cgroup-v2 <code>cpu.stat</code> for <code>targets</code>, and whole-device <code>/proc/diskstats</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>A source that cannot be opened is reported as unavailable and the rest keep running, unless it is <code>required</code>.
+A source that is configured with an unknown name or an unknown option is an error, not a silent no-op.
+A source with <code>every_ms</code> is sampled at most that often, and leaves its field empty on the ticks in between.</p>
+<h2 id="standalone-collector">Standalone Collector<a class="headerlink" href="#standalone-collector" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>target/debug/perf-collector<span class="w"> </span>--list-sources
+sudo<span class="w"> </span>target/debug/perf-collector<span class="w"> </span>--source<span class="w"> </span>rapl,dram_rapl,msr<span class="w"> </span>--format<span class="w"> </span>jsonl<span class="w"> </span>--interval-ms<span class="w"> </span><span class="m">500</span>
+sudo<span class="w"> </span>target/debug/perf-collector<span class="w"> </span>--config<span class="w"> </span>collector.toml
+</code></pre></div>
+<p>Without <code>--config</code> or <code>--source</code> the collector runs the host-profiling set with its historic cadences: RAPL every tick, core PMU and cache events every 500 ms, and C-states, MSR and IMC every second.
+<code>--require rapl,msr</code> fails at startup if those sources cannot open, <code>--cgroup LABEL=PATH</code>, <code>--process</code> and <code>--disk</code> add the optional sources, and <code>--no-rapl</code> and <code>--no-uncore</code> remove them.</p>
+<div class="highlight"><pre><span></span><code><span class="n">interval_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span>
+
+<span class="k">[sources.rapl]</span>
+<span class="k">[sources.msr]</span>
+<span class="n">every_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span>
+<span class="n">required</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+
+<span class="k">[sources.imc]</span>
+<span class="n">requests</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+
+<span class="k">[sinks.jsonl]</span>
+<span class="n">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"collector.jsonl"</span>
+</code></pre></div>
+<p>Sinks are <code>jsonl</code> (one observation per line) and <code>text</code> (a rate summary per tick); <code>target</code> is <code>stdout</code>, <code>stderr</code> or a file path.
+The daemon consumes the same observations in process through a callback sink and never serializes them.</p>
+<h2 id="collector-output">Collector Output<a class="headerlink" href="#collector-output" title="Permanent link">&para;</a></h2>
+<p><code>collector.jsonl</code> carries <code>schema_version</code> 2.
+Each line is one <code>Observation</code>: <code>sequence</code>, <code>timestamp_ns</code> (the host <code>CLOCK_MONOTONIC</code>), <code>wall_timestamp_ns</code>, <code>interval_ns</code>, and one array per source that was sampled on that tick.
+Counters are raw and cumulative: perf counters are <code>{value, enabled_ns, running_ns}</code>, so consumers apply the multiplexing correction to the interval with <code>CounterReading::adjacent_delta</code>.
+An unreadable counter is <code>null</code>, never <code>0</code>, and a source that was not sampled is absent from the line.
+Derived values such as power, IPC and frequency are not written; compute them from deltas.
+<code>pstracker-profiler</code> rejects <code>collector.jsonl</code> files from before schema 2 and asks for the run to be collected again.</p>
+<h2 id="enablement">Enablement<a class="headerlink" href="#enablement" title="Permanent link">&para;</a></h2>
+<p>The collector is probed and enabled automatically by default. The node's CPU and DRAM attribution methods default to <code>auto</code>: it probes for the full measured evidence set and RAPL PP0 at startup, enables the collector and measured window-based attribution when they are available, and leaves the CPU domain unavailable otherwise. Set <code>ATTRIBUTION_CPU_METHOD</code> / <code>--cpu-attribution-method</code> (<code>core_cpu_model_pp0_v1</code> or <code>runtime_share_pp0_v1</code>) and <code>ATTRIBUTION_DRAM_METHOD</code> / <code>--dram-attribution-method</code> to an exact policy id to require that method (hard-fail at startup if the node cannot run it); there is no proportional per-tick fallback. See <a href="../CONFIGURATION/">CONFIGURATION.md</a>.</p>
+<p>Configure the collector cadence and per-source toggles:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">HARDWARE_COLLECTOR_INTERVAL_MS</span><span class="o">=</span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">HARDWARE_COLLECTOR_INCLUDE_RAPL</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">HARDWARE_COLLECTOR_INCLUDE_CORE_PMU</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">HARDWARE_COLLECTOR_INCLUDE_CSTATE</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">HARDWARE_COLLECTOR_INCLUDE_MSR</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">HARDWARE_COLLECTOR_INCLUDE_DRAM_RAPL</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">HARDWARE_COLLECTOR_INCLUDE_IMC</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">HARDWARE_COLLECTOR_INCLUDE_CACHE_MISSES</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">POWER_MODEL_BUNDLE_PATH</span><span class="o">=</span>/etc/pstracker/host-power-model.json<span class="w"> </span><span class="se">\</span>
+cargo<span class="w"> </span>run<span class="w"> </span>-p<span class="w"> </span>pstracker-rs
+</code></pre></div>
+<p>Equivalent file configuration (<code>config.toml</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">[attribution]</span>
+<span class="n">bundle_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/etc/pstracker/host-power-model.json"</span>
+
+<span class="k">[attribution.cpu]</span>
+<span class="n">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"auto"</span><span class="w">          </span><span class="c1"># auto | core_cpu_model_pp0_v1 | runtime_share_pp0_v1</span>
+
+<span class="k">[attribution.dram]</span>
+<span class="n">method</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"auto"</span><span class="w">          </span><span class="c1"># auto | dram_miss_weighted_runtime_v1 | dram_runtime_share_v1 | dram_memory_usage_v1</span>
+
+<span class="k">[collector]</span>
+<span class="n">hardware_collector_interval_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span>
+<span class="n">hardware_collector_include_rapl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">hardware_collector_include_core_pmu</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">hardware_collector_include_cstate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">hardware_collector_include_msr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">hardware_collector_include_dram_rapl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">hardware_collector_include_imc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">hardware_collector_include_cache_misses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+</code></pre></div>
+<p><code>hardware_collector_include_core_pmu</code> controls the cache-reference event and <code>hardware_collector_include_cache_misses</code> the LLC/cache-miss proxy event; <code>hardware_collector_include_imc</code> controls the uncore IMC traffic events.
+By default all enabled sources collect on the same configured tick.</p>
+<p><code>hardware_sources</code> refines the switches per source, using the source names and settings above.
+An entry replaces the source its switch would have enabled, so it can set a cadence, turn a source off, or require it:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[collector.hardware_sources]</span>
+<span class="n">imc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">every_ms</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="p">}</span>
+<span class="n">cache_misses</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">enabled</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">false</span><span class="w"> </span><span class="p">}</span>
+<span class="n">msr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">required</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>The <code>disk</code> source (whole block devices from <code>/proc/diskstats</code>) has no switch. A power-model bundle that carries a disk model enables it, sampled every second, unless <code>hardware_sources</code> names it. Each recorded workflow interval then carries the device's read and write bytes and busy time (<code>hardware.disk</code>) and the owners' I/O (<code>ownership.io</code>): the <code>io.stat</code> bytes of each followed cgroup, and <code>/proc/&lt;pid&gt;/io</code> deltas for owner processes outside any followed cgroup. That evidence is not used for allocation yet. A cgroup without an <code>io</code> controller has no <code>io.stat</code>, so its I/O is unavailable, not zero. Process counters miss a process that exits within the interval.</p>
+<p>Set any <code>HARDWARE_COLLECTOR_INCLUDE_*</code> value to <code>false</code> when that source is unsupported or unavailable. In <code>auto</code> mode, when perf counters are unavailable the collector runs RAPL-only and measured CPU attribution falls back to the runtime-share (PP0) tier; without per-logical-CPU placement it uses the whole-machine CPU-time share (<code>runtime_share_machine_wide</code>). When PP0 is also unavailable, measured CPU attribution is disabled and the CPU domain is reported unavailable, while a measured DRAM RAPL domain is still collected and attributed.</p>
+<p>For testing and unusual deployments the capability probe can be forced with <code>PSTRACKER_HARDWARE_CAPABILITY=full|rapl_only|none</code>; the value is honored only when set, otherwise the automatic probe decides. <code>Full</code> requires RAPL PP0 plus MSR (APERF/MPERF/TSC) and cache-reference counters to all open successfully; <code>RaplOnly</code> requires only RAPL PP0.</p>
+<h2 id="source-ownership">Source Ownership<a class="headerlink" href="#source-ownership" title="Permanent link">&para;</a></h2>
+<p>When the hardware collector is active it is the only RAPL reader: snapshot <code>rapl</code> counters (<code>package-&lt;socket&gt;</code>, <code>core-&lt;socket&gt;</code>, <code>dram-&lt;socket&gt;</code>) come from its latest observation. The plain sysfs reader runs only when the collector is off, and then also reports <code>uncore-&lt;socket&gt;</code> and <code>psys</code> when present.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAPL PP0 and DRAM, MSR (APERF/MPERF/TSC), C-state, cache references, cache misses, uncore IMC</td>
+<td><code>pstracker-collector</code> sources, run by the node <code>hardware</code> module</td>
+</tr>
+<tr>
+<td>Smart plug</td>
+<td>pstracker generic smart-plug backend</td>
+</tr>
+<tr>
+<td>Process tree, containers, Kubernetes pods</td>
+<td>pstracker</td>
+</tr>
+<tr>
+<td>Per-cgroup/per-CPU scheduler runtime</td>
+<td>pstracker ownership sampler</td>
+</tr>
+</tbody>
+</table>
+<h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
+<p>From the pstracker workspace root:</p>
+<div class="highlight"><pre><span></span><code>cargo<span class="w"> </span>fmt<span class="w"> </span>--check
+cargo<span class="w"> </span>check<span class="w"> </span>-p<span class="w"> </span>pstracker-rs
+cargo<span class="w"> </span><span class="nb">test</span><span class="w"> </span>-p<span class="w"> </span>pstracker-collector<span class="w"> </span>-p<span class="w"> </span>pstracker-rs
+</code></pre></div>
+<p>On a Linux host with the required PMU permissions, run measured attribution in standalone mode and inspect the conserved PP0 and DRAM allocations:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>target/debug/pstracker<span class="w"> </span>--cpu-attribution-method<span class="w"> </span>runtime_share_pp0_v1<span class="w"> </span>--output<span class="w"> </span>report.json<span class="w"> </span>--<span class="w"> </span>stress-ng<span class="w"> </span>--cpu<span class="w"> </span><span class="m">1</span><span class="w"> </span>--timeout<span class="w"> </span>5s
+
+<span class="c1"># With a validated per-host power-model bundle, the selected DRAM budget is</span>
+<span class="c1"># split into the model-derived zero-traffic baseline (system_shared) and</span>
+<span class="c1"># activity-weighted workflow dynamic energy plus unowned (non_workflow) energy:</span>
+sudo<span class="w"> </span>target/debug/pstracker<span class="w"> </span>--cpu-attribution-method<span class="w"> </span>core_cpu_model_pp0_v1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--power-model-bundle<span class="w"> </span>/etc/pstracker/host-power-model.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>report.json<span class="w"> </span>--<span class="w"> </span>stress-ng<span class="w"> </span>--vm<span class="w"> </span><span class="m">1</span><span class="w"> </span>--vm-bytes<span class="w"> </span>512M<span class="w"> </span>--timeout<span class="w"> </span>10s
+</code></pre></div>
+<p>The bundle is the <code>power-profiler</code>-exported <code>pstracker-host-power-model</code> artifact and must match the live host's exact hardware digest, or the daemon fails to start. Its DRAM model has two jobs: the fitted zero-traffic duration term separates the <code>system_shared</code> baseline from the selected budget, and the full three-term model estimates the budget when measured DRAM RAPL is unavailable (labelled estimated). The read/write terms are never treated as process ownership; dynamic energy is distributed by independent memory-activity evidence.</p>
+<p>Without a bundle the DRAM budget is still reported and conserved, but the baseline is explicitly zero, the whole budget is dynamic, and a <code>dram_zero_traffic_baseline_unavailable</code> quality note is recorded. A model-estimated budget keeps its <code>dram_budget_estimated_from_model</code> note.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../DASK_INTEGRATION/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Dask integration">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Dask integration
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../COMPILE/" class="md-footer__link md-footer__link--next" aria-label="Next: Cross compilation">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Cross compilation
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

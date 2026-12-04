@@ -1,0 +1,2727 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Workflow energy measurement and attribution for Linux hosts">
+      
+      
+      
+        <link rel="canonical" href="https://pstracker.github.io/architecture/ARCHITECTURE/">
+      
+      
+        <link rel="prev" href="../../usage/COMPILE/">
+      
+      
+        <link rel="next" href="../CPU_ENERGY_ATTRIBUTION/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Overview - pstracker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pstracker-architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="pstracker" class="md-header__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pstracker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Overview
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="pstracker" class="md-nav__button md-logo" aria-label="pstracker" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    pstracker
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/CONFIGURATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HTTP_API/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/REPORTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reporting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/PHASE_MARKERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase markers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/CODE_PROFILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code profile (eBPF)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HISTORICAL_STORAGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Historical storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/DASK_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dask integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/HARDWARE_COLLECTOR_INTEGRATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware collector
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/COMPILE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross compilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-purpose-scope-and-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Purpose, Scope, and Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-system-boundary-and-accounting-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. System Boundary and Accounting Rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. System Boundary and Accounting Rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-measurement-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Measurement boundary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Invariants
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#221-vocabulary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.1 Vocabulary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Non-goals
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-failure-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Failure rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-system-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. System Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. System Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-target-multi-node-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Target multi-node flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-current-multi-node-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Current multi-node flow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2 Current multi-node flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#321-control-plane-transport-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2.1 Control-plane transport decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#322-control-plane-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2.2 Control-plane configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-workflow-and-node-set-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Workflow and node-set semantics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Components
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-pstracker-rs-node-daemon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 pstracker-rs: node daemon
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-node-cpu-hardware-collection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Node CPU hardware collection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-energy-attribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 energy-attribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-ownership-and-scheduler-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Ownership and scheduler collector
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-dask-and-workflow-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Dask and workflow integration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-pstracker-master-workflow-coordinator-and-aggregator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 pstracker-master: workflow coordinator and aggregator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-schemas-transport-and-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Schemas, transport, and storage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#48-code-level-energy-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 Code-level energy evidence
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-collection-and-attribution-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Collection and Attribution Pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Collection and Attribution Pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-source-observations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Source observations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-coherent-accounting-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Coherent accounting windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-domain-processing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Domain processing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-metrics-and-collection-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Metrics and collection loops
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-inter-component-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Inter-Component Contracts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-reporting-views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Reporting Views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-current-implementation-and-migration-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Current Implementation and Migration Boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-security-and-operational-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Security and Operational Boundaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-roadmap-and-open-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Roadmap and Open Decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-related-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Related Documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DRAM_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DRAM attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GPU_ENERGY_ATTRIBUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU attribution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../WALL_ENERGY_RECONCILIATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Wall reconciliation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CODE_LEVEL_ENERGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code-level energy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../POWER_MODEL_ARTIFACT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Power model artifact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-purpose-scope-and-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Purpose, Scope, and Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-system-boundary-and-accounting-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. System Boundary and Accounting Rules
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. System Boundary and Accounting Rules">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-measurement-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Measurement boundary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Invariants
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#221-vocabulary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2.1 Vocabulary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-non-goals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Non-goals
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-failure-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Failure rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-system-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. System Architecture
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. System Architecture">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-target-multi-node-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Target multi-node flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-current-multi-node-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Current multi-node flow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2 Current multi-node flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#321-control-plane-transport-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2.1 Control-plane transport decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#322-control-plane-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2.2 Control-plane configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-workflow-and-node-set-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Workflow and node-set semantics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Components
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-pstracker-rs-node-daemon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 pstracker-rs: node daemon
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-node-cpu-hardware-collection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Node CPU hardware collection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-energy-attribution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 energy-attribution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-ownership-and-scheduler-collector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Ownership and scheduler collector
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-dask-and-workflow-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Dask and workflow integration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-pstracker-master-workflow-coordinator-and-aggregator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 pstracker-master: workflow coordinator and aggregator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-schemas-transport-and-storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Schemas, transport, and storage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#48-code-level-energy-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 Code-level energy evidence
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-collection-and-attribution-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Collection and Attribution Pipeline
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Collection and Attribution Pipeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-source-observations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Source observations
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-coherent-accounting-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Coherent accounting windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-domain-processing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Domain processing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-metrics-and-collection-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Metrics and collection loops
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-inter-component-contracts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Inter-Component Contracts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-reporting-views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Reporting Views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-current-implementation-and-migration-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Current Implementation and Migration Boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-security-and-operational-boundaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Security and Operational Boundaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-roadmap-and-open-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Roadmap and Open Decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-related-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Related Documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="pstracker-architecture">Pstracker Architecture<a class="headerlink" href="#pstracker-architecture" title="Permanent link">&para;</a></h1>
+<p><strong>Status:</strong> Target architecture with current implementation boundaries, updated 2026-10-06.</p>
+<p><strong>Canonical delivery plan:</strong> <code>docs/development/PLAN.md</code> (in the source repository)</p>
+<p><strong>Domain specifications:</strong></p>
+<ul>
+<li><a href="../CPU_ENERGY_ATTRIBUTION/"><code>CPU_ENERGY_ATTRIBUTION.md</code></a></li>
+<li><a href="../DRAM_ENERGY_ATTRIBUTION/"><code>DRAM_ENERGY_ATTRIBUTION.md</code></a></li>
+<li><a href="../GPU_ENERGY_ATTRIBUTION/"><code>GPU_ENERGY_ATTRIBUTION.md</code></a></li>
+<li><a href="../WALL_ENERGY_RECONCILIATION/"><code>WALL_ENERGY_RECONCILIATION.md</code></a></li>
+<li><a href="../CODE_LEVEL_ENERGY/"><code>CODE_LEVEL_ENERGY.md</code></a></li>
+</ul>
+<h2 id="1-purpose-scope-and-status">1. Purpose, Scope, and Status<a class="headerlink" href="#1-purpose-scope-and-status" title="Permanent link">&para;</a></h2>
+<p>Pstracker measures and allocates the energy used by distributed workflows. Its headline result is <strong>allocated measured energy</strong>, not a causal estimate of energy avoided if a workflow did not run.</p>
+<p>This document describes the target architecture and the boundary between that architecture and the software available today. It is organized around software components and their contracts. A component section distinguishes:</p>
+<ul>
+<li><strong>Current:</strong> behavior implemented by the running software.</li>
+<li><strong>Target:</strong> authoritative behavior required by this architecture.</li>
+<li><strong>Planned:</strong> work that has not yet reached the target boundary.</li>
+</ul>
+<p>The first authoritative deployment targets dedicated Dask workers in workflow-specific cgroup v2 subtrees. Shared workers, shared GPUs, GPU MPS, and broad multi-tenant ownership are later extensions because their ownership evidence is less observable.</p>
+<p>Detailed domain equations, sensor selection, calibration methods, and exit criteria belong to the linked domain specifications and delivery plan. HTTP, MQTT, and historical-snapshot documentation describe operational interfaces; they do not redefine accounting semantics.</p>
+<h2 id="2-system-boundary-and-accounting-rules">2. System Boundary and Accounting Rules<a class="headerlink" href="#2-system-boundary-and-accounting-rules" title="Permanent link">&para;</a></h2>
+<h3 id="21-measurement-boundary">2.1 Measurement boundary<a class="headerlink" href="#21-measurement-boundary" title="Permanent link">&para;</a></h3>
+<p>The primary boundary is wall-plug energy for participating hosts. Network switches, remote storage, and facility cooling are excluded unless separately metered and represented as their own coverage domain.</p>
+<p>CPU, DRAM, GPU, and wall residuals are separate domains. Each has distinct physical coverage, sensors, ownership evidence, quality requirements, and fallback policies. An internal sensor participates in wall reconciliation only when its coverage is known not to overlap another included sensor.</p>
+<h3 id="22-invariants">2.2 Invariants<a class="headerlink" href="#22-invariants" title="Permanent link">&para;</a></h3>
+<ol>
+<li>When a valid measured domain budget exists, a model may decompose or attribute it but never replace it. A domain-specific policy may emit a separately labelled estimated budget only when measurement is unavailable and the fallback contract says so (the DRAM IMC traffic model is that case).</li>
+<li>Attribution occurs on the host that collected the evidence. The master aggregates node-produced allocations and never reruns hardware models.</li>
+<li>Each budget is allocated once. Process, container, pod, task, and workflow reports are projections of one allocation ledger, not independent estimates.</li>
+<li>Missing, stale, reset, or invalid evidence is unavailable, not zero. Energy without ownership evidence is never assigned to a workflow: it stays <code>non_workflow</code>, or <code>system_shared</code> when it is idle floor.</li>
+<li>Every allocation records source quality, policy, fallback, model version, coverage, and series identity.</li>
+<li>For every valid host window, allocations conserve every domain budget:</li>
+</ol>
+<div class="highlight"><pre><span></span><code>workflow allocations + non_workflow + system_shared = measured domain budget
+</code></pre></div>
+<ol>
+<li>Wall reconciliation conserves the measured wall budget and retains its residual explicitly. Signed research residuals must not be silently clamped.</li>
+<li>Host-local monotonic time defines accounting windows. UTC is retained for correlation and reporting, but monotonic timestamps from different hosts are never compared.</li>
+</ol>
+<h3 id="221-vocabulary">2.2.1 Vocabulary<a class="headerlink" href="#221-vocabulary" title="Permanent link">&para;</a></h3>
+<p>Two independent axes describe energy; keep them apart in reports and docs.</p>
+<ul>
+<li><strong>Host input energy</strong> <code>E_in</code> is the energy the whole host draws at its power input, read by a host meter (a smart plug in the testbed; a PDU or BMC elsewhere). It includes PSU conversion loss and is the budget the evidence tiers sum to. Code and wire names keep the older word "wall" (<code>wall_j</code>, <code>components.wall</code>, the profiler's <code>wall/</code> module); in text, "wall" means host input energy.</li>
+<li><strong>Evidence tier</strong> says how each part of the host input energy is known, ordered by evidence strength: <code>E_in = T1 + T2 + T3</code>.</li>
+<li><strong>Tier 1, measured budgets:</strong> sensor-reported energy of mutually disjoint domains (CPU core PP0 and DRAM from RAPL; GPU board power where supported, noting that some GPUs report modeled rather than measured power). Divided into <code>workflow</code>, <code>non_workflow</code> and <code>system_shared</code> (see Ownership split).</li>
+<li><strong>Tier 2, profiled idle baseline:</strong> <code>B = P_base * dt</code> with <code>P_base = P_in_idle - P_T1_idle</code>, from statistically accepted profiling with the host meter and the Tier 1 sensors together, so it does not overlap Tier 1. It is profiled against a fixed set of Tier 1 domains and applies only when a window's Tier 1 domains match that set; adding a Tier 1 domain (a GPU, say) needs a new profile. All of it is <code>system_shared</code>, never divided between workflow and non-workflow, and it is left out when no accepted profile exists. The total idle <code>P_in_idle</code> may be recorded for reference but is never added to the budgets, because its Tier 1 part is already inside them.</li>
+<li><strong>Tier 3, active residual:</strong> <code>A = E_in - T1 - T2</code>, signed and never clamped, with a status against the baseline's 95 % half-width <code>u</code>: <code>within_noise</code> when <code>A &lt;= u</code> (a negative <code>A</code> included, so only a positive residual is ever divided) and <code>active</code> when <code>A &gt; u</code>. Its total is measured; only its split is modeled. It has two parts, <code>A = A_explained + A_unexplained</code>. The <strong>explained</strong> part is the activity-model estimate (disk first; network only if it passes an effect-over-noise gate), applied only to an <code>active</code> residual and capped at <code>A</code>; it is divided among owners by their I/O share. The <strong>unexplained</strong> part is the rest. It holds load-driven loss (PSU, voltage regulators, fans), which scales with total load and so is caused by workflow and non-workflow activity alike. Tier 3 is divided between <code>workflow</code> and <code>non_workflow</code> only when its status is <code>active</code>; under <code>within_noise</code> it is reported signed and not divided. The explained part is divided by each side's share of the host's disk (or network) activity. The unexplained part is divided by each side's share of dynamic energy (its Tier 1 dynamic energy plus its explained part), as the method <code>active_residual_dynamic_share_v1</code>. The unexplained-part division over the whole of <code>A</code> is implemented per workflow window (<code>active_residual_division</code> on the wall component); the I/O-explained part is not. It stays experimental until <code>A</code> is shown to scale with dynamic energy across load levels and a noisy neighbour leaves the workflow's total stable (<code>development/PLAN.md</code> WP26); until then Tier 3 is reported but not divided.</li>
+<li>A component can move tiers as evidence improves. Earlier drafts numbered the idle baseline Tier 3 and the activity part Tier 2, and wrote <code>wall = T1 + T3 + R</code>; that split overlapped, because the idle baseline already holds the idle-level draw of the same non-RAPL components. Report fields (<code>idle_baseline</code>, <code>active_residual_j</code>) carry no tier number.</li>
+<li><strong>Ownership split</strong> says who receives a budget. There are three accounts, and the energy of every valid window is in exactly one:</li>
+<li><code>workflow</code> (reported as <code>attributed_energy_j</code>): allocated to the workflow's owners.</li>
+<li><code>non_workflow</code>: active energy no owner of the workflow caused: other processes, containers, pods and workflows, kernel and interrupt work, the collector itself, and the non-workflow share of Tier 3. The name does not claim that ownership was resolved: when evidence is missing, the active part of the budget lands here and the applied <code>allocation_policy</code> and <code>fallback_reason</code> say so.</li>
+<li><code>system_shared</code>: energy present whatever runs, so no workload causes it: the Tier 2 idle baseline and the Tier 1 idle floor. The idle floor is the core model's baseline terms and fully idle CPUs, and the DRAM zero-traffic baseline. The runtime-share allocation divides the whole budget over busy CPUs, so it carves no idle floor out of them; only a socket observed fully idle is <code>system_shared</code>. Carving the profiled <code>P_T1_idle</code> out first is planned and needs the profile to record each Tier 1 domain's idle power, which it does not yet.</li>
+</ul>
+<p>On a node, each process a workflow selects is its own owner (<code>workflow-&lt;id&gt;/pid-&lt;pid&gt;</code>), so the workflow's attributed energy is the sum of its processes and the report lists it per process (<code>process_energy</code>). A Kubernetes selection makes each owned pod an owner (<code>pod-&lt;uid&gt;</code>) and the report lists it per pod (<code>pod_energy</code>). There is no <code>unattributed</code> account; missing ownership evidence is visible through the applied <code>allocation_policy</code> and <code>fallback_reason</code>.
+- <strong>Allocation policy</strong> is the method that divided a budget (<code>core_cpu_model_pp0_v1</code>, <code>runtime_share_pp0_v1</code>, ...). "Tier" never names an allocation policy or fallback step.
+- <strong>Residual</strong> means only the signed <code>R = E_in - T1 = T2 + T3</code> (<code>residual_j</code>). Model error and conservation error use those names.</p>
+<p>Reports written before <code>unattributed_j</code> was retired are read with that energy folded into <code>system_shared_j</code>.</p>
+<p><strong>Status of the three accounts.</strong> The Tier 1 ledgers (<code>cpu_core</code>, <code>dram</code>, per socket and per node) carry <code>non_workflow_j</code> beside <code>system_shared_j</code>, and so do the timeline rows (<code>non_workflow_pp0_j</code>, <code>non_workflow_dram_j</code>). <code>non_workflow_j</code> is omitted when 0, which is also how reports written before it existed read, with their <code>system_shared_j</code> holding both. The wall component carries the workflow's Tier 3 share as <code>active_residual_division</code>, separate from its Tier 1 energy, with a disk-model-explained part when the workflow's cgroup I/O allows it. Not yet done: the runtime-share fallback carves no idle floor out of busy CPUs. The no-evidence policy ids are <code>cpu_non_workflow_v1</code> and <code>dram_non_workflow_v1</code>; the earlier <code>*_system_shared_v1</code> and <code>*_unattributed_v1</code> strings still parse.</p>
+<h3 id="23-non-goals">2.3 Non-goals<a class="headerlink" href="#23-non-goals" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Direct hardware measurement of per-process CPU, DRAM, or GPU energy.</li>
+<li>A monolithic whole-machine regression used in place of domain budgets.</li>
+<li>Causal marginal-energy estimates in the first implementation.</li>
+<li>Authoritative allocation for shared Dask workers or GPU MPS in the first release.</li>
+<li>Unmetered external network, storage, or facility energy.</li>
+<li>Cross-machine model transfer without compatible calibration evidence.</li>
+</ul>
+<h3 id="24-failure-rules">2.4 Failure rules<a class="headerlink" href="#24-failure-rules" title="Permanent link">&para;</a></h3>
+<p>The invariants above are enforceable because the following operations are never performed:</p>
+<ul>
+<li>Never encode an unavailable domain as zero.</li>
+<li>Never divide by a zero activity denominator; use a declared fallback or leave the energy outside the workflow (<code>non_workflow</code>, or <code>system_shared</code> for idle floor).</li>
+<li>Never treat a counter reset as a normal wrap without domain-specific evidence.</li>
+<li>Never combine overlapping sensor domains.</li>
+<li>Never hide dropped windows, ownership-map eviction, PMU multiplexing loss, or stale device observations.</li>
+<li>Never continue one cumulative series across an incompatible reset, topology, policy, model, or gap transition.</li>
+<li>Never infer GPU energy from CPU time or DRAM traffic from RSS alone.</li>
+<li>Never silently omit a missing node from an aggregate report.</li>
+</ul>
+<h2 id="3-system-architecture">3. System Architecture<a class="headerlink" href="#3-system-architecture" title="Permanent link">&para;</a></h2>
+<h3 id="31-target-multi-node-flow">3.1 Target multi-node flow<a class="headerlink" href="#31-target-multi-node-flow" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code> workflow client and scheduler / Dask integration
+       | workflow, task attempt, worker, cgroup identity
+       v
+ +------------------- participating host -------------------+
+ | pstracker-rs node daemon                                 |
+ |   source workers -&gt; coherent windows -&gt; ownership        |
+ |   resolver -&gt; energy-attribution library                 |
+ |   -&gt; domain budgets + allocation ledger + series         |
+ |   -&gt; local durable storage, diagnostic APIs              |
+ +-------------------|--------------------------------------+
+                     | node-produced allocations and quality
+                     v
+               pstracker-master
+                     |
+                     v
+      distributed workflow reports and ledger projections
+</code></pre></div>
+<p>Each participating host owns its source handles, host topology, counter continuity, local clock, identity joins, and attribution decisions. The master does not download high-frequency raw counters to reconstruct a host model.</p>
+<h3 id="32-current-multi-node-flow">3.2 Current multi-node flow<a class="headerlink" href="#32-current-multi-node-flow" title="Permanent link">&para;</a></h3>
+<p>The master is a measured-workflow coordinator and conserved-ledger aggregator over the daemon control plane (<code>pstracker.control.v1</code>, <code>pstracker.workflow-report.v4</code>). Daemons dial out to the master; the master never opens inbound connections to a daemon.</p>
+<div class="highlight"><pre><span></span><code>workflow client
+  -&gt; POST pstracker-master /v1/workflows                 (CreateWorkflowRequest)
+  -&gt; master resolves membership from enrollment
+  -&gt; master -&gt; daemon  PrepareStart (durable, no tracking)
+  &lt;- daemon -&gt; master  Prepared (operation_id deduplicated)
+  -&gt; master -&gt; daemon  CommitStart { execute_at_ns, hard_stop_at_ns }
+  &lt;- daemon -&gt; master  StartOutcome
+     workload executes; the daemon captures conserved boundaries locally
+  -&gt; POST pstracker-master /v1/workflows/{id}/end
+  -&gt; master -&gt; daemon  EndAt { execute_at_ns, request }
+  &lt;- daemon -&gt; master  EndOutcome (delivery_id, replayable)
+  -&gt; master -&gt; daemon  ResultAck
+  -&gt; master aggregates node-produced results into a WorkflowReport and
+     persists it in SQLite
+</code></pre></div>
+<p>The daemon initiates a persistent WebSocket to <code>GET /v1/node-control</code> on the master, authenticated with a per-node bearer token and the <code>pstracker.control.v1</code> subprotocol. Its first message is <code>Register</code> (node key, identity, capabilities, durable session inventory, clock report); the master validates the node key and <code>host_id</code> against enrollment and replies <code>Welcome</code>. The daemon then sends periodic <code>Heartbeat</code>s. Commands carry a durable <code>operation_id</code>, and a retry reuses the id, so command effects are exactly-once; reusing an id with different content is a protocol violation. Results carry a <code>delivery_id</code> and are persisted in the daemon outbox until the master sends <code>ResultAck</code>, giving at-least-once transport with replay after reconnect. The daemon keeps executing scheduled boundaries while the socket is down, and <code>CommitStart.hard_stop_at_ns</code> finalizes a workflow whose end never arrives.</p>
+<p>Membership is derived from enrollment (<code>MASTER_ENROLLMENT</code> inline JSON, or <code>MASTER_ENROLLMENT_FILE</code>; shape <code>{"node-key":{"host_id","name","token"}}</code>). Each daemon sets <code>CONTROL_ENABLED=true</code> plus <code>CONTROL_URL</code>, <code>CONTROL_NODE_KEY</code>, and <code>CONTROL_TOKEN</code>/<code>CONTROL_TOKEN_FILE</code>. The master never reruns hardware models and never combines overlapping energy domains; it sums the conserved budgets produced on each node and reports one entry per enrolled node, with a failed node represented by a structurally blank failed entry rather than being dropped. Hardware attribution and boundary capture happen on the node. The legacy master-side snapshot/subtraction aggregator (<code>POST /workflows</code>, MQTT streaming, master-side RAPL/plug deltas, calibration, and task subdivision) was removed.</p>
+<h4 id="321-control-plane-transport-decision">3.2.1 Control-plane transport decision<a class="headerlink" href="#321-control-plane-transport-decision" title="Permanent link">&para;</a></h4>
+<p>The persistent daemon-initiated WebSocket was chosen as the best balance among the candidate transports. The daemon only needs outbound egress, so a worker inside a local network behind routing and NAT works without inbound reachability or a port forward: NAT keeps the outbound flow bidirectional for its lifetime. One connection per node scales to many workers, commands are delivered without polling latency, no external broker is required, and the server fits the existing Axum/Rust tooling and the request/response contracts. Durability lives in the daemon command ledger/outbox and master-persisted operations, not in the transport, which directly supports the scheduled start/end boundary design: the daemon keeps executing scheduled boundaries while the socket is down, and results are replayed until acknowledged.</p>
+<p>Alternatives considered and their limitations:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Why it was not chosen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Master-to-daemon HTTP (previous)</td>
+<td>Requires inbound reachability to every daemon address; fails behind NAT/firewalls and does not scale to many workers.</td>
+</tr>
+<tr>
+<td>HTTP long polling + command queue</td>
+<td>Works through restrictive proxies and survives disconnects, but adds polling latency and request overhead, and still requires command leases, acknowledgments, and redelivery semantics.</td>
+</tr>
+<tr>
+<td>Bidirectional MQTT</td>
+<td>The daemon already has a client, but the master had none; a broker must also be reachable and operated; QoS allows duplicates requiring idempotency; and MQTT is declared diagnostic telemetry rather than authoritative accounting transport.</td>
+</tr>
+<tr>
+<td>SSE commands + HTTP responses</td>
+<td>Proxy- and HTTP/2-friendly because it is an ordinary response body, but adds a second channel for daemon-to-master messages and needs response-buffering disabled; no latency advantage over WebSocket.</td>
+</tr>
+<tr>
+<td>Reverse tunnel / overlay (ssh -R, WireGuard, Tailscale)</td>
+<td>No application change, but shifts connection lifecycle, authentication, and port management into operations and does not scale to many nodes; it makes the daemon reachable rather than truly outbound-only.</td>
+</tr>
+</tbody>
+</table>
+<p>Operational limits: WebSocket works behind stateful NAT, CGNAT, and dynamic IPs; it fails only when egress passes through an upgrade-stripping or TLS-intercepting proxy that does not support WebSocket. In that case HTTP long polling or SSE + POST is the documented fallback behind the same durable command contracts, not a protocol change. Production deployments must use <code>wss://</code> with a per-node bearer token (or mTLS), and a replicated master behind a load balancer must stick the upgraded connection.</p>
+<h4 id="322-control-plane-configuration">3.2.2 Control-plane configuration<a class="headerlink" href="#322-control-plane-configuration" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Side</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MASTER_ENROLLMENT_FILE</code></td>
+<td>master</td>
+<td>—</td>
+<td>Path to enrollment JSON (preferred over inline)</td>
+</tr>
+<tr>
+<td><code>MASTER_ENROLLMENT</code></td>
+<td>master</td>
+<td>—</td>
+<td>Inline enrollment JSON (tests)</td>
+</tr>
+<tr>
+<td><code>MASTER_START_LEAD_MS</code></td>
+<td>master</td>
+<td><code>2000</code></td>
+<td>Lead time before a scheduled start boundary</td>
+</tr>
+<tr>
+<td><code>MASTER_END_LEAD_MS</code></td>
+<td>master</td>
+<td><code>2000</code></td>
+<td>Lead time before a scheduled end boundary</td>
+</tr>
+<tr>
+<td><code>MASTER_COMMAND_TIMEOUT_MS</code></td>
+<td>master</td>
+<td><code>10000</code></td>
+<td>Per-command dispatch timeout</td>
+</tr>
+<tr>
+<td><code>MASTER_FINALIZATION_TIMEOUT_MS</code></td>
+<td>master</td>
+<td><code>60000</code></td>
+<td>Wait for node results before finalizing a partial report</td>
+</tr>
+<tr>
+<td><code>MASTER_HEARTBEAT_TIMEOUT_MS</code></td>
+<td>master</td>
+<td><code>30000</code></td>
+<td>Daemon heartbeat timeout</td>
+</tr>
+<tr>
+<td><code>MASTER_MAX_WORKFLOW_DURATION_MS</code></td>
+<td>master</td>
+<td><code>86400000</code></td>
+<td>Safety cap on workflow duration</td>
+</tr>
+<tr>
+<td><code>CONTROL_ENABLED</code></td>
+<td>daemon</td>
+<td><code>false</code></td>
+<td>Enable the outbound control connection</td>
+</tr>
+<tr>
+<td><code>CONTROL_URL</code></td>
+<td>daemon</td>
+<td>—</td>
+<td>Master endpoint, e.g. <code>wss://master/v1/node-control</code></td>
+</tr>
+<tr>
+<td><code>CONTROL_NODE_KEY</code></td>
+<td>daemon</td>
+<td>—</td>
+<td>Enrollment node key (authenticated identity)</td>
+</tr>
+<tr>
+<td><code>CONTROL_TOKEN</code> / <code>CONTROL_TOKEN_FILE</code></td>
+<td>daemon</td>
+<td>—</td>
+<td>Bearer token or file containing it</td>
+</tr>
+<tr>
+<td><code>CONTROL_STATE_DIR</code></td>
+<td>daemon</td>
+<td><code>./control_state</code></td>
+<td>Durable command ledger and result outbox</td>
+</tr>
+<tr>
+<td><code>CONTROL_CONNECT_TIMEOUT_MS</code></td>
+<td>daemon</td>
+<td><code>10000</code></td>
+<td>Connect timeout</td>
+</tr>
+<tr>
+<td><code>CONTROL_HEARTBEAT_INTERVAL_MS</code></td>
+<td>daemon</td>
+<td><code>10000</code></td>
+<td>Heartbeat send interval</td>
+</tr>
+<tr>
+<td><code>CONTROL_HEARTBEAT_TIMEOUT_MS</code></td>
+<td>daemon</td>
+<td><code>30000</code></td>
+<td>Heartbeat receive timeout</td>
+</tr>
+<tr>
+<td><code>CONTROL_RECONNECT_INITIAL_MS</code></td>
+<td>daemon</td>
+<td><code>500</code></td>
+<td>Initial reconnect backoff</td>
+</tr>
+<tr>
+<td><code>CONTROL_RECONNECT_MAX_MS</code></td>
+<td>daemon</td>
+<td><code>30000</code></td>
+<td>Maximum reconnect backoff</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-workflow-and-node-set-semantics">3.3 Workflow and node-set semantics<a class="headerlink" href="#33-workflow-and-node-set-semantics" title="Permanent link">&para;</a></h3>
+<p>The target workflow lifecycle is:</p>
+<div class="highlight"><pre><span></span><code>creating -&gt; active -&gt; ending -&gt; completed
+                  |        |
+                  v        v
+              cancelled  partial or failed
+</code></pre></div>
+<p>The lifecycle contract must define idempotent create/end/cancel operations, workflow ownership, late task-attempt reports, timeout behavior, and recovery after master restart. A final report must state its full configured node set with each node's contribution status (complete/partial/failed) and partiality rather than silently dropping failed hosts.</p>
+<p>Stable host identity is <code>host_id</code> plus <code>boot_id</code>; a hostname is a display and routing attribute, not a series identity. Node membership is derived from the master's configured enrollment: there is no worker discovery, and the final report carries one entry per enrolled node. The remaining open node-set questions cover hostnames, and workflow scope for scheduler, client, staging, retries, and cooldown work.</p>
+<h2 id="4-components">4. Components<a class="headerlink" href="#4-components" title="Permanent link">&para;</a></h2>
+<h3 id="41-pstracker-rs-node-daemon">4.1 <code>pstracker-rs</code>: node daemon<a class="headerlink" href="#41-pstracker-rs-node-daemon" title="Permanent link">&para;</a></h3>
+<p><strong>Role and boundary.</strong> <code>pstracker-rs</code> is the host agent. It owns production source scheduling, host-local windows, identity resolution, local attribution, durable accounting state, and node APIs. It must not create independent process, container, pod, or task energy budgets outside the ledger, and it must not perform multi-host aggregation.</p>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Current</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sources</td>
+<td>Periodic system, process, RAPL, Tapo, optional NVIDIA, container, Kubernetes, and embedded hardware snapshots</td>
+<td>Long-lived dedicated source workers with explicit capability, freshness, reset, and coverage status</td>
+</tr>
+<tr>
+<td>Windowing</td>
+<td>One host-wide grid of hardware readings: a host interval per attribution interval (1 s default), split at workflow edges and allocated once for all workflows (§5.4)</td>
+<td>Bounded, coherent host-local accounting windows; initial CPU cadence is one second</td>
+</tr>
+<tr>
+<td>Attribution</td>
+<td>Legacy proportional process/container/pod estimates, plus measured CPU and DRAM paths that allocate PP0 Direct terms by per-CPU and shared-active terms by physical-core sampled <code>/proc</code> runtime share, and DRAM dynamic energy by a miss-weighted runtime proxy, to PID and container owners</td>
+<td>One domain-local allocation decision per measured budget using normalized evidence</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>In-memory history and optional JSON persistence</td>
+<td>Durable domain budgets, evidence, ledger rows, cumulative series, and diagnostics</td>
+</tr>
+<tr>
+<td>Publication</td>
+<td>HTTP, MQTT, Prometheus, standalone reports</td>
+<td>Diagnostic projections plus versioned ledger-row and/or series transport</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Inputs and data sources.</strong> The node consumes Linux process and cgroup data, RAPL sysfs counters, PMU events, APERF/MPERF, C-state MSRs, IMC counters, topology, optional GPU telemetry, external wall-meter observations, and scheduler ownership evidence. Source workers retain long-lived handles and must publish timestamped observations without blocking each other. CPU reads must not wait for network devices, GPU drivers, persistence, or API requests.</p>
+<p><strong>Processing.</strong> The target pipeline is covered in Section 5: source workers publish timestamped observations (§5.1), the node converts them into coherent host-local windows (§5.2), and independent per-domain policies allocate the measured budgets (§5.3). The node persists budgets, evidence, allocations, and cumulative series before exposing them for master aggregation.</p>
+<p><strong>Outputs.</strong> The authoritative output is a versioned allocation ledger plus compatible cumulative allocation series. HTTP latest-value snapshots, Prometheus metrics, and MQTT telemetry are diagnostic unless their contract explicitly identifies them as accounting transport.</p>
+<p><strong>Planned boundary.</strong> A privilege-separated collector may use the same source protocol when security or crash isolation justifies its cost. It does not change node ownership of accounting windows and attribution.</p>
+<h3 id="42-node-cpu-hardware-collection">4.2 Node CPU hardware collection<a class="headerlink" href="#42-node-cpu-hardware-collection" title="Permanent link">&para;</a></h3>
+<p><strong>Role and boundary.</strong> The <code>pstracker-rs</code> node owns the Linux CPU hardware collector service in its <code>hardware</code> module. It acquires the evidence required by the Core CPU Power Model (RAPL PP0 energy, APERF/MPERF/TSC, cache references, and CPU topology; physical-core C-state residency is recorded when available but is not a model input) and by DRAM attribution (DRAM RAPL, uncore IMC read/write traffic, and per-CPU cache misses). Package RAPL is recorded as a diagnostic domain. It must not own workflow allocation policy, mutable workflow identity, durable ledger storage, or master aggregation. The sources themselves are the <code>pstracker-collector</code> crate, shared with the standalone host profiler; the PP0 modeling and per-core calibration tooling that trains the model artifact is <code>pstracker-profiler</code>.</p>
+<p><strong>Inputs.</strong> Linux powercap sysfs (<code>intel-rapl</code> PP0, package, and DRAM; on AMD, PP0 is the sum of the per-core <code>power_core</code> perf counters, because the AMD powercap <code>core</code> zone measures only core 0), system-wide perf events (cache references and cache misses), the <code>msr</code> PMU (APERF/MPERF/TSC), the <code>cstate_core</code> PMU (C3/C6/C7), the <code>uncore_imc</code> PMU (data reads/writes), and CPU topology sysfs.</p>
+<p><strong>Processing and outputs.</strong> The collector runs on a dedicated <code>pstracker-hardware</code> thread and publishes one coherent <code>CpuHardwareObservation</code> per tick containing every enabled source sampled at the same instant. A source that cannot be opened is reported as unavailable; a read failure is never converted to zero. Observations are never merged from stale per-source windows, so adjacent observations form valid accounting windows for the attribution boundary. The raw observation is internal; it is not an HTTP contract.</p>
+<p><strong>Capability.</strong> The startup probe opens the full evidence set. <code>Full</code> requires RAPL PP0 plus MSR (APERF/MPERF/TSC) and cache-reference counters; <code>RaplOnly</code> requires only RAPL PP0; otherwise the measured CPU path is disabled and the CPU domain is reported unavailable. Two production processes must never concurrently account for the same RAPL counters: the node is the single canonical RAPL reader and disables its legacy RAPL context while the hardware collector is active.</p>
+<h3 id="43-energy-attribution">4.3 <code>energy-attribution</code><a class="headerlink" href="#43-energy-attribution" title="Permanent link">&para;</a></h3>
+<p><strong>Role and boundary.</strong> <code>energy-attribution</code> owns the platform-independent energy-model and common-contract boundary. It is deterministic: live execution and offline replay must produce the same decision from identical evidence and configuration. It must not depend on Linux collection, cgroups, HTTP, MQTT, daemon threads, persistence, training, or mutable metadata lookup.</p>
+<p><strong>Inputs.</strong> Normalized window identity, topology, measured domain budgets, activity and ownership evidence, capabilities, quality, coverage, and policy configuration.</p>
+<p><strong>Processing.</strong> The package validates normalized evidence, selects domain-local fallback policies, allocates budgets to owners and system accounts, constructs ledger records, and checks conservation.</p>
+<p><strong>Outputs.</strong> Domain allocations with direct, shared, baseline, and residual amounts; applied policy and fallback; evidence quality; model version; and conservation result.</p>
+<p><strong>Current.</strong> Its <code>cpu</code> module implements a topology-aware CPU model (seven-key contract, five active terms in the deployed model) normalized to measured per-socket PP0 budgets. Its <code>dram</code> module implements the conserved per-socket DRAM allocation (zero-traffic baseline, IMC budget fallback, proxy-weighted dynamic split), and its <code>artifact</code> module loads and validates the per-host power-model bundle. The crate does not yet own workflow allocation policy, ledger construction, or wall reconciliation.</p>
+<p><strong>Target package structure.</strong></p>
+<div class="highlight"><pre><span></span><code>energy-attribution
+|- cpu: current CPU model and ownership policies
+|- common: initial window, capability, quality, budget, ownership, and ledger types
+|- dram: DRAM budget and ownership policies
+|- gpu: GPU budget and ownership policies
+|- wall: coverage graph and reconciliation
+`- fallback: domain-local fallback resolvers and conservation validation
+</code></pre></div>
+<h3 id="44-ownership-and-scheduler-collector">4.4 Ownership and scheduler collector<a class="headerlink" href="#44-ownership-and-scheduler-collector" title="Permanent link">&para;</a></h3>
+<p><strong>Role and boundary.</strong> This component establishes ownership evidence; it does not allocate energy. Its initial chain is:</p>
+<div class="highlight"><pre><span></span><code>workflow -&gt; worker -&gt; cgroup -&gt; process/thread -&gt; host or device activity
+</code></pre></div>
+<p><strong>Inputs.</strong> Scheduler/Dask lifecycle metadata, worker and task-attempt IDs, cgroup membership, process/thread generation identity, per-CPU scheduler runtime, device assignment, and host topology.</p>
+<p><strong>Processing.</strong> CPU ownership must be migration-safe. Scheduler runtime should be accumulated in bounded, generation-switched kernel maps rather than by streaming every context switch. Userspace resolves mutable workflow and container names. A retry or speculative attempt remains an energy-owning attempt even when its output is discarded.</p>
+<p><strong>Outputs.</strong> Bounded activity ownership records keyed, where applicable, by:</p>
+<div class="highlight"><pre><span></span><code>workflow_id, task_id, attempt_id, worker_id,
+host_id, boot_id, cgroup_id,
+host_pid, host_tid, process_start_time,
+cpu_id, gpu_uuid, window bounds
+</code></pre></div>
+<p>Idle time stays <code>system_shared</code>; IRQ/softirq, kernel workers, collector work, unresolved tasks, ownership-map eviction, and failed joins remain explicit <code>non_workflow</code> energy. Whole physical-core reservations are preferred for the first operational policy; they reduce SMT ambiguity but do not prove exclusive causal ownership.</p>
+<p><strong>Current.</strong> The node attribution path samples per-thread-per-logical-CPU runtime against per-CPU busy totals from <code>/proc</code> and allocates the model's Direct terms by per-CPU runtime share and its shared-active terms by physical-core runtime share; inactive baseline terms and fully idle CPUs stay <code>system_shared</code>, and busy runtime no tracked owner holds is <code>non_workflow</code>. Measured CPU attribution is the default (the CPU method <code>auto</code>): the node probes for perf counters and RAPL PP0 and uses the Core CPU Power Model, loaded from the power-model bundle, over full perf evidence (<code>core_cpu_model_pp0_v1</code>); it falls back to a RAPL-only runtime-share allocation (<code>runtime_share_pp0_v1</code>) when perf or the model is unavailable, using whole-machine process CPU time (<code>runtime_share_machine_wide</code>) when per-logical-CPU placement is missing. With the CPU method <code>auto</code> a socket with no valid PP0 window receives a labelled model-estimated budget only when that socket's perf/MSR evidence is complete and the prediction is finite and positive; an explicit CPU method never estimates, and a socket with neither a measured nor a valid estimated budget is reported unavailable. The CPU and DRAM models come only from the per-host bundle (<code>--power-model-bundle</code>); the CPU and DRAM methods are selected separately (<code>--cpu-attribution-method</code>, <code>--dram-attribution-method</code>; see <code>usage/CONFIGURATION.md</code>). The daemon/standalone path allocates each host interval of the host grid once on the hardware thread, to tracked PID trees and container PID sets, and a workflow's ledger is the sum of the intervals inside its window, finalized at the end of the workflow (spawned command exit or daemon stop; §5.4). Dask examples provide task timing and whole-worker process observations. Neither path yet provides migration-safe cgroup/process identity or authoritative task ownership.</p>
+<h3 id="45-dask-and-workflow-integration">4.5 Dask and workflow integration<a class="headerlink" href="#45-dask-and-workflow-integration" title="Permanent link">&para;</a></h3>
+<p><strong>Role and boundary.</strong> Scheduler integration supplies workflow lifecycle, task-attempt, worker, process, cgroup, and timing identity to the node and master. It does not perform energy allocation.</p>
+<p><strong>Current.</strong> The benchmark and example integrations create master workflows and can collect example worker task observations. Existing plugin payloads and the master task-report request are separate contracts and require an adapter; the current Tier 2 runner does not register or submit the example task plugin. Direct node-history correlation and Dask MQTT task events are experimental legacy paths and can double-count overlapping work. The example <code>TrackerPlugin</code> also posts task begin/end markers to the node, so the node reports energy per task group as a projection of its own ledger (see <a href="../CODE_LEVEL_ENERGY/"><code>CODE_LEVEL_ENERGY.md</code></a>); that is explanatory evidence, not the authoritative task-ownership design.</p>
+<p><strong>Target.</strong> The scheduler associates participating workers with stable node and cgroup identities before or at task execution. It reports retries, speculation, cancellation, and worker migration as attempts. Dedicated workers in workflow-specific cgroups are the first authoritative deployment scope.</p>
+<h3 id="46-pstracker-master-workflow-coordinator-and-aggregator">4.6 <code>pstracker-master</code>: workflow coordinator and aggregator<a class="headerlink" href="#46-pstracker-master-workflow-coordinator-and-aggregator" title="Permanent link">&para;</a></h3>
+<p><strong>Role and boundary.</strong> The master owns workflow lifecycle, multi-host aggregation, report persistence, and user-facing projections. It must not rerun node hardware models, sum overlapping raw sensor domains, or allocate an authoritative budget solely by task duration.</p>
+<p><strong>Inputs.</strong> Workflow lifecycle requests, participating-node identity, and node-produced complete ledger rows and/or compatible cumulative allocation series. It may receive diagnostic node telemetry and scheduler events, but those do not override node accounting evidence.</p>
+<p><strong>Processing.</strong> For each workflow report, the master validates host and boot identity, series compatibility, domain coverage, policy/model versions, sequence continuity, and quality. It aggregates compatible node allocations into container, pod, task, workflow, and distributed-workflow projections without changing their original budget ownership.</p>
+<p><strong>Outputs.</strong> Durable workflow reports with allocated energy, source quality, coverage, gaps, contributing/missing nodes, and <code>non_workflow</code> and <code>system_shared</code> accounts. The master can provide activity-attributed and operational-allocation views, but neither is a marginal-energy estimate.</p>
+<p><strong>Current.</strong> The master coordinates workflows over the daemon control plane (§3.2), persists lifecycle and reports in SQLite, and aggregates node-produced, already conserved <code>NodeResult</code> component budgets into the <code>pstracker.workflow-report.v4</code> rollup, preserving <code>system_shared</code> and one entry per enrolled node. It does not yet consume continuous ledger rows or cumulative series or validate series compatibility. The legacy snapshot-subtraction path (raw RAPL/plug deltas, calibration, MQTT buffering, duration-only task subdivision) was removed.</p>
+<h3 id="47-schemas-transport-and-storage">4.7 Schemas, transport, and storage<a class="headerlink" href="#47-schemas-transport-and-storage" title="Permanent link">&para;</a></h3>
+<p><strong>Role and boundary.</strong> This component owns versioned contracts and durable representation. Contracts must be shared by node, master, and scheduler clients; handwritten, independently evolved payloads are not sufficient for authoritative accounting.</p>
+<p><strong>Target accounting records.</strong></p>
+<ol>
+<li><strong>Domain budget:</strong> measured energy, source bounds, coverage, capability, validity, and reconciliation metadata.</li>
+<li><strong>Activity ownership:</strong> process/cgroup/workflow activity, identity joins, and source quality.</li>
+<li><strong>Allocation ledger:</strong> transfers from one budget to workflow or system accounts.</li>
+</ol>
+<p>The minimum ledger identity includes host, boot, window, domain, parent budget, owner identity, direct/shared/baseline/residual joules, activity weight, policy, capability, quality, model version, and series ID.</p>
+<p>Cumulative joule series are monotonic and partitioned by boot, owner, domain, policy, model version, and view. Restart, reset, topology change, policy or model change, and an accounting gap start a new series. The master must not subtract across incompatible series.</p>
+<p><strong>Current.</strong> Rust types, Python dictionaries, and JSON schemas duplicate part of the HTTP/MQTT surface. Existing node history stores system and process snapshots; it is not an authoritative ledger. Master SQLite stores only workflows (request, status, report) and per-node membership rows (operation ids, session id, node result); it holds no timelines, MQTT payloads, or budget/evidence/allocation records. A separate opt-in node-local workflow evidence log (<code>history.include_timeline</code>) retains per-interval hardware/RAPL/ownership/wall/process evidence in a shared bounded in-memory ring for the life of a workflow window and serves them from <code>GET /v1/workflows/{id}/history</code>; it is diagnostic evidence, never the accounting path, never persisted, and never sent to the master.</p>
+<h3 id="48-code-level-energy-evidence">4.8 Code-level energy evidence<a class="headerlink" href="#48-code-level-energy-evidence" title="Permanent link">&para;</a></h3>
+<p><strong>Role and boundary.</strong> The node links the energy it allocated to a workflow to the code that ran: phases named by the program, parallel task groups, and an eBPF sampled profile. It re-slices the workflow-owned per-interval allocation and adds no energy; the master only sums the node results by name and keeps each row's per-node breakdown. Details, equations, and limits are in <a href="../CODE_LEVEL_ENERGY/"><code>CODE_LEVEL_ENERGY.md</code></a>.</p>
+<p><strong>Current.</strong> Implemented for standalone runs and daemon workflows: <code>nodes[].code</code> and <code>cluster_totals.code</code> in the v4 report (additive), full detail in the node-local history, a Dask plugin that supplies task keys and thread identity, and a profiler behind <code>--features ebpf</code> (root, BTF). It needs <code>history.include_timeline</code>.</p>
+<p><strong>Target.</strong> Unchanged accounting boundary: node-side only, conserved against the interval rows, unavailable evidence reported as such. Function-entry markers through uprobes and a flame-graph export are planned.</p>
+<h2 id="5-collection-and-attribution-pipeline">5. Collection and Attribution Pipeline<a class="headerlink" href="#5-collection-and-attribution-pipeline" title="Permanent link">&para;</a></h2>
+<h3 id="51-source-observations">5.1 Source observations<a class="headerlink" href="#51-source-observations" title="Permanent link">&para;</a></h3>
+<p>Dedicated in-process workers publish timestamped observations:</p>
+<table>
+<thead>
+<tr>
+<th>Worker</th>
+<th>Collects</th>
+<th>Source examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td>RAPL, PMU, APERF/MPERF, C-state, IMC, topology</td>
+<td>powercap sysfs, perf, MSRs, uncore devices</td>
+</tr>
+<tr>
+<td>Ownership</td>
+<td>Runtime by logical CPU and stable task/cgroup identity</td>
+<td>scheduler integration, cgroups, kernel maps</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>Device energy or timestamped power, activity, ownership</td>
+<td>vendor device APIs, scheduler assignment</td>
+</tr>
+<tr>
+<td>Wall</td>
+<td>Energy or timestamped power observations</td>
+<td>Tapo, PDU, BMC</td>
+</tr>
+</tbody>
+</table>
+<p>Every observation carries its source time bounds, host monotonic time, UTC correlation time, age, validity, reset state, and source-specific metadata. External device workers cannot block CPU collection.</p>
+<h3 id="52-coherent-accounting-windows">5.2 Coherent accounting windows<a class="headerlink" href="#52-coherent-accounting-windows" title="Permanent link">&para;</a></h3>
+<p>The node converts observations into bounded windows. A window contains:</p>
+<div class="highlight"><pre><span></span><code>host_id, boot_id, topology_id, sequence_id,
+monotonic and UTC bounds,
+source-specific bounds, age, validity, and reset state,
+measured domain deltas,
+activity and ownership evidence
+</code></pre></div>
+<p>Sources may use different cadences, but join a window only through explicit bound and freshness rules. Cumulative hardware counters are converted using adjacent snapshots; reset or invalid-wrap evidence invalidates that source window. Bounded typed channels expose queue depth, drop, overrun, and sequence gap state. Lost evidence produces a gap or explicit <code>non_workflow</code> energy, not interpolation presented as measurement.</p>
+<h3 id="53-domain-processing">5.3 Domain processing<a class="headerlink" href="#53-domain-processing" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Measured budget</th>
+<th>Preferred ownership evidence</th>
+<th>Initial fallback</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU core</td>
+<td>Per-socket RAPL PP0</td>
+<td>Per-cgroup-per-CPU PMU and scheduler runtime</td>
+<td><code>non_workflow</code> (idle floor <code>system_shared</code>); Direct and shared-active terms allocated by sampled <code>/proc</code> runtime share; reservation allocation only in operational view</td>
+<td>Per-socket conserved allocations</td>
+</tr>
+<tr>
+<td>DRAM</td>
+<td>DRAM RAPL</td>
+<td>MBM/resctrl bandwidth</td>
+<td>Shared; reservation policy only in operational view</td>
+<td>Conserved DRAM allocations</td>
+</tr>
+<tr>
+<td>Discrete GPU</td>
+<td>Device energy or integrated timestamped power</td>
+<td>Exclusive assignment, then engine/memory activity</td>
+<td>Shared or reservation-weighted</td>
+<td>Per-device conserved allocations</td>
+</tr>
+<tr>
+<td>Wall</td>
+<td>External meter energy</td>
+<td>Reconciliation of verified non-overlapping internal domains</td>
+<td>Explicit residual</td>
+<td>Host wall allocation and residual</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Model role by domain.</strong> The CPU and DRAM models are not interchangeable decomposers, because their inputs have different resolution:</p>
+<ul>
+<li>The Core CPU Power Model consumes per-logical-CPU, per-physical-core, and per-socket evidence. Its scoped contribution scores distribute the measured PP0 budget, and the measured total wins over the model's prediction.</li>
+<li>The DRAM model consumes socket-wide IMC read/write totals that aggregate every core, prefetcher, writeback, iGPU, and DMA engine, so it cannot supply process weights. Its fitted zero-traffic duration term separates the <code>system_shared</code> baseline from the selected budget (clamped, measured or estimated), and the full model provides the labelled budget fallback when RAPL is unavailable. Dynamic energy is distributed by independent process/cgroup memory-activity evidence, never by the socket-wide coefficients.</li>
+</ul>
+<p>Without a validated power-model bundle the DRAM baseline is explicitly zero, the whole budget is dynamic, and the allocation records that weakening.</p>
+<p>CPU, DRAM, GPU, and wall policies are independent. For example, losing DRAM evidence must not downgrade a valid CPU allocation. Configuration expresses <code>disabled</code>, <code>prefer</code>, or <code>required</code> intent per source and model:</p>
+<ul>
+<li><code>disabled</code>: do not collect or use the capability.</li>
+<li><code>prefer</code>: use the strongest valid policy and record any downgrade.</li>
+<li><code>required</code>: do not produce the requested workflow allocation when the contract is unmet; preserve the budget according to the domain report.</li>
+</ul>
+<p>Coverage metadata is mandatory before combining internal budgets with wall energy. Package RAPL, PP0, DRAM RAPL, integrated GPUs, and uncore sensors may overlap on a machine-specific basis.</p>
+<h3 id="54-metrics-and-collection-loops">5.4 Metrics and collection loops<a class="headerlink" href="#54-metrics-and-collection-loops" title="Permanent link">&para;</a></h3>
+<p><strong>Current.</strong> The node gathers attribution evidence on three loops, each with its own cadence, and allocates energy on one host-wide grid.</p>
+<ul>
+<li><strong>Outer loop</strong> (collector cadence, one second by default). Captures host and workload telemetry: system utilization, process trees, containers, pods, GPU, and smart-plug readings. For attribution it only publishes the latest workflow owner set and per-process memory to the grid, and tells the ownership sampler which PIDs to track. It never closes or allocates an interval.</li>
+<li><strong>Hardware loop</strong> (<code>hardware_collector_interval_ms</code>, 1000 ms default: one read per attribution interval). A dedicated thread reads the cumulative RAPL, core PMU, MSR, C-state and IMC counters. Scheduled reads fall on whole multiples of the cadence on the monotonic clock, so timing errors do not accumulate. A workflow start or end takes an extra on-demand read. The same thread applies every reading to the grid as soon as it is published.</li>
+<li><strong>Ownership loop</strong> (<code>ownership_sampling_ms</code>, 100 ms default). Samples per-thread-per-CPU runtime and per-CPU busy totals. Each pass also adds new children of followed processes, or new members of followed cgroups, so a workflow's later processes are owned within one pass (<code>CPU_ENERGY_ATTRIBUTION.md</code>, "Following workflow children").</li>
+</ul>
+<p>At startup the hardware cadence is rounded down to a divisor of the attribution interval (<code>attribution_interval_ms</code> / <code>ATTRIBUTION_INTERVAL_MS</code>, 1000 ms default, the window the model was fit on), so every interval boundary is a scheduled read. Ownership sampling is clamped to at most the hardware cadence. An outer loop slower than the interval is warned about, because the owner set and memory it publishes would be sparse within an interval.</p>
+<p><strong>The host grid</strong> (<code>daemon/src/boundary/host_grid.rs</code>):</p>
+<ul>
+<li><strong>Host intervals.</strong> A host interval closes at the first scheduled reading on or after each whole multiple of the attribution interval, and at every workflow start or end reading. An edge splits the interval it falls in, but doesn't move the grid's next boundary.</li>
+<li><strong>One allocation per interval.</strong> On the hardware thread, each closed interval is allocated once per distinct workflow setting (CPU policy, DRAM policy, hardware evidence level), over every owner on the node. The allocation conserves to the interval's measured budgets: PP0 is decomposed by the Core CPU Power Model, normalized to the measured PP0, and split by ownership runtime shares, and DRAM is split by its own policy. While no workflow is active, nothing is allocated, but readings continue so that a start can split the interval.</li>
+<li><strong>Workflows fold rows.</strong> Every active workflow adds the rows of each host interval inside its window to its ledger, so overlapping workflows get identical rows for the seconds they share. A workflow reports its own owners; everything else is <code>non_workflow</code>, except the idle floor, which is <code>system_shared</code>. A domain that is unavailable in any interval of the window is unavailable for the workflow.</li>
+<li><strong>Short, late and oversized intervals:</strong></li>
+<li>An interval shorter than 100 ms, usually the sliver between a workflow edge and the next boundary, is allocated by runtime share, not the model.</li>
+<li>An interval closed by a scheduled reading past the boundary it was due at is flagged late but allocated.</li>
+<li>An interval longer than two attribution intervals is not allocated, so its CPU and DRAM are unavailable for every workflow that spans it.</li>
+</ul>
+<p>The node logs the counts at workflow end (<code>workflow ledger from the host grid</code>); they are not reported.
+- <strong>Whole-window accumulator.</strong> Each workflow also keeps one accumulator over its whole window. It provides the window's ownership, owners and boundary summary. Its single whole-window allocation is only logged, as a cross-check against the sum of the intervals.
+- <strong>Edges without a fresh reading.</strong> If the hardware thread doesn't answer within 200 ms, or no hardware thread runs, the edge uses the last published reading.
+- <strong>Timeline.</strong> For workflows that asked for a timeline, each host interval is recorded once per setting, with its differenced per-CPU hardware evidence, busy time, per-PID runtime and its allocation. A workflow's history reads the recorded intervals inside its window. Evicted entries are spilled to a capped file rather than dropped.</p>
+<p><strong>Slow sources.</strong> Attribution stays per interval at the model's window. It is neither deferred to the end of the workflow (the nonlinear model drifts on long windows) nor stretched to the slowest source. CPU and DRAM close on the hardware thread and never wait for another source. Ownership and other categorical evidence hold their last value and are never interpolated. The smart plug is integrated separately in <code>wall_window.rs</code>: instantaneous power is trapezoid-integrated over each window. A workflow's wall component waits at end until the plug buffer has a reading past the window end. When no reading brackets the window within the allowed gap, wall is unavailable, never zero.</p>
+<div class="highlight"><pre><span></span><code>+-- outer loop -------------------------------------------------+
+| system cpu%/mem/swap, process trees, containers/pods,         |
+| GPU, smart plug, optional per-PID PMU counters                |
+| cadence: collector interval (1 s default)                     |
++---------------------------------------------------------------+
+| publishes the workflow owner set and per-PID memory to the
+| grid; telemetry otherwise; no per-tick joule estimates
+|
++-- hardware loop (hardware thread) ----------------------------+
+| cumulative counters: RAPL pkg/PP0/uncore/dram, core PMU       |
+| (cycles, instructions, cache refs), MSR (TSC, APERF,          |
+| MPERF), core/pkg C-state, IMC                                 |
+| cadence: hardware_collector_interval_ms (1000 ms default)     |
+| plus one on-demand read at each workflow start and end        |
++---------------------------------------------------------------+
+|
+| adjacent-reading deltas, wrap-corrected, accumulated into
+| the open host interval
+v
++-- host interval ----------------------------------------------+
+| closes at each grid boundary and each workflow edge;          |
+| per-socket measured PP0 budget, per-CPU freq/cache evidence,  |
+| per-core residency                                            |
++---------------------------------------------------------------+
+|
+| Core CPU Power Model decompose; normalize to measured PP0
+| (runtime share for intervals under 100 ms)
+v
++-- normalized contributions -----------------------------------+
+| Direct (per-CPU), shared-active, and baseline (J)             |
++---------------------------------------------------------------+
+|
++-- ownership loop ---------------------------------------------+
+| per-(pid, cpu) runtime ticks; per-CPU busy totals;            |
+| follows workflow children and cgroups each pass               |
+| cadence: ownership_sampling_ms (100 ms default)               |
++---------------------------------------------------------------+
+|
+| owner runtime share = owner runtime / busy per CPU
+v
++-- conserved owner allocation, once per host interval ---------+
+| Direct x CPU share, shared-active x core share; baseline,     |
+| idle CPUs to system_shared; unowned activity to non_workflow; |
+| rows reconcile to measured PP0                                |
++---------------------------------------------------------------+
+|
+| each active workflow folds the rows inside its window
+v
++-- workflow ledger ---------------------------------------------+
+| sum of its host intervals; its own owners attributed,         |
+| everything else non_workflow (idle floor: system_shared)      |
++---------------------------------------------------------------+
+</code></pre></div>
+<p>Every metric collected on these loops and its role in attribution:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Cadence</th>
+<th>Collected</th>
+<th>Attribution use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System</td>
+<td>outer loop</td>
+<td>Global CPU %, memory used/total, swap</td>
+<td>Reported telemetry; no attribution denominator</td>
+</tr>
+<tr>
+<td>Process trees</td>
+<td>outer loop</td>
+<td>Per-process cpu %, RSS/vmem, threads, disk I/O deltas</td>
+<td>PID sets define measured owners; published to the grid with per-PID memory (DRAM memory-usage fallback)</td>
+</tr>
+<tr>
+<td>Containers / pods</td>
+<td>outer loop</td>
+<td>cpu %, memory, I/O (cgroup)</td>
+<td>PID sets define measured owners; published to the grid</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>outer loop</td>
+<td>Utilization %, memory, temperature, power</td>
+<td>Reported; separate GPU domain, not the measured CPU ledger</td>
+</tr>
+<tr>
+<td>Smart plug</td>
+<td>outer loop</td>
+<td>Instantaneous watts, cumulative energy</td>
+<td>Wall energy domain</td>
+</tr>
+<tr>
+<td>Snapshot RAPL</td>
+<td>outer loop</td>
+<td><code>energy_uj</code> per <code>&lt;domain&gt;-&lt;socket&gt;</code></td>
+<td>Reporting; copied from the hardware observation when that loop runs, else read from sysfs</td>
+</tr>
+<tr>
+<td>Per-PID PMU (optional)</td>
+<td>outer loop</td>
+<td>instructions, cycles, cache misses</td>
+<td>Diagnostic counters; not the measured path</td>
+</tr>
+<tr>
+<td>RAPL</td>
+<td>hardware loop</td>
+<td>Per-socket pkg / PP0 / uncore / DRAM <code>energy_uj</code></td>
+<td>PP0 is the conserved CPU-core budget; DRAM is the DRAM-domain budget</td>
+</tr>
+<tr>
+<td>Core PMU</td>
+<td>hardware loop</td>
+<td>cache references, cache misses</td>
+<td>Cache references feed the model's cache term; cache misses weight the DRAM ownership proxy</td>
+</tr>
+<tr>
+<td>MSR</td>
+<td>hardware loop</td>
+<td>TSC, APERF, MPERF</td>
+<td>Frequency ratio, base/turbo terms, window bounds</td>
+</tr>
+<tr>
+<td>Core C-state</td>
+<td>hardware loop</td>
+<td>C3/C6/C7 residency, when the <code>cstate_core</code> PMU exists</td>
+<td>Recorded evidence only; residency terms use APERF/MPERF</td>
+</tr>
+<tr>
+<td>IMC</td>
+<td>hardware loop</td>
+<td>DRAM reads/writes</td>
+<td>DRAM model budget fallback</td>
+</tr>
+<tr>
+<td>Ownership</td>
+<td>ownership loop</td>
+<td>Per-<code>(pid, cpu)</code> runtime ticks; per-CPU busy ticks; children of followed PIDs; members and <code>cpu.stat</code> usage of followed cgroups</td>
+<td>Owner runtime share numerator and busy denominator; newly found workflow processes are owned at once; in cgroup mode, CPU time the sampler missed is spread over the members that ran</td>
+</tr>
+</tbody>
+</table>
+<p>All accounting works in joules from cumulative counters; power in watts is a derived instantaneous value per cadence.</p>
+<p>See <code>CPU_ENERGY_ATTRIBUTION.md</code> ("Process filtering to logical-CPU matching") for the step-by-step diagram of process filtering and how the ownership loop matches tracked PIDs to logical CPUs.</p>
+<h2 id="6-inter-component-contracts">6. Inter-Component Contracts<a class="headerlink" href="#6-inter-component-contracts" title="Permanent link">&para;</a></h2>
+<p>The following matrix identifies the intended contract classes. Endpoint and topic names may evolve, but changes require schema versions and migration rules.</p>
+<table>
+<thead>
+<tr>
+<th>Producer</th>
+<th>Consumer</th>
+<th>Data exchanged</th>
+<th>Semantics</th>
+<th>Current status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workflow client</td>
+<td>Master</td>
+<td>Create, end, cancel, and query requests; workflow metadata</td>
+<td>Lifecycle command; UTC for request audit</td>
+<td>Implemented over HTTP; recovery and idempotency incomplete</td>
+</tr>
+<tr>
+<td>Scheduler/Dask integration</td>
+<td>Node and master</td>
+<td>Workflow, task attempt, worker, process, cgroup, and device identity</td>
+<td>Event/identity evidence; never energy allocation</td>
+<td>Example and benchmark paths only</td>
+</tr>
+<tr>
+<td>Source workers</td>
+<td>Node window builder</td>
+<td>Timestamped cumulative counters, power, activity, topology, validity</td>
+<td>Raw observation with host-local bounds and units</td>
+<td>Partially implemented; coherent contract planned</td>
+</tr>
+<tr>
+<td>Node window builder</td>
+<td>Attribution package</td>
+<td>Normalized deltas, ownership, capabilities, policy</td>
+<td>One host-local accounting window</td>
+<td>Per-interval CPU and DRAM windows, summed at workflow end</td>
+</tr>
+<tr>
+<td>Attribution package</td>
+<td>Node storage</td>
+<td>Budgets, evidence links, allocations, conservation result</td>
+<td>Immutable ledger records and series updates</td>
+<td>Planned</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>Master</td>
+<td>Complete ledger rows and/or compatible cumulative allocation deltas</td>
+<td>Authoritative accounting transport; versioned</td>
+<td>Conserved per-workflow <code>NodeResult</code> over <code>pstracker.control.v1</code>; ledger rows and series planned</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>Master</td>
+<td>Code-level evidence of the code the node ran: phases, task groups, compact profile</td>
+<td>Projection of the node's interval allocations; node-local pid/tid; additive field of the node result</td>
+<td><code>NodeResult.code</code> implemented; master sums by name into <code>ClusterTotals.code</code></td>
+</tr>
+<tr>
+<td>Node</td>
+<td>Operators</td>
+<td>Latest snapshots, health, Prometheus, diagnostic history</td>
+<td>Best-effort diagnostics; not accounting transport</td>
+<td>Implemented through HTTP/MQTT/Prometheus</td>
+</tr>
+<tr>
+<td>Master</td>
+<td>Report clients</td>
+<td>Workflow, task, container, pod, and distributed reports</td>
+<td>Ledger projections with quality and partiality</td>
+<td>v4 workflow report aggregated from node results; ledger projection planned</td>
+</tr>
+</tbody>
+</table>
+<p>Every accounting payload must state schema version, producer version, host and boot identity, sequence or series identity, domain units, UTC correlation time, host-local monotonic bounds, validity, and quality. MQTT quality of service, retention, replay, and whether it carries diagnostics, ledger rows, cumulative series, or both remain explicit transport decisions. Today MQTT is diagnostic telemetry and raw auxiliary persistence, not an accounting input.</p>
+<h2 id="7-reporting-views">7. Reporting Views<a class="headerlink" href="#7-reporting-views" title="Permanent link">&para;</a></h2>
+<p>Pstracker exposes two views from the same ledger:</p>
+<ul>
+<li><strong>Activity-attributed:</strong> direct and dynamic allocations go to observed owners. Idle, shared, baseline, and unexplained energy remains in system accounts.</li>
+<li><strong>Operational allocated:</strong> an explicit reservation and overlap policy may allocate eligible baseline or shared energy while retaining policy metadata and conservation.</li>
+</ul>
+<p>Reports must disclose physical domain, measured budget, coverage, source quality, policy, model version, direct/shared/baseline/residual amount, series range, gaps, expected and contributing nodes, and conservation result. An unavailable source is reported as unavailable; it is not converted to a zero joule result.</p>
+<h2 id="8-current-implementation-and-migration-boundary">8. Current Implementation and Migration Boundary<a class="headerlink" href="#8-current-implementation-and-migration-boundary" title="Permanent link">&para;</a></h2>
+<p>Component-level Current and Target details are in Section 4. This section is the single system-wide status table; entries marked <em>Planned</em>, <em>Later</em>, <em>Partially available</em>, or <em>Open deployment option</em> are not yet at the target boundary.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Available today</th>
+<th>Required for authoritative accounting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workspace</td>
+<td>Node daemon, master, low-level collector, and CPU model crates</td>
+<td>Shared multi-domain contracts and versioned transport</td>
+</tr>
+<tr>
+<td>Node sources and collection</td>
+<td>System/process/container/Kubernetes telemetry; RAPL/Tapo/PMU/MSR/C-state/IMC/NVIDIA paths; embedded hardware collection</td>
+<td>Canonical source workers, valid domain discovery, source quality, per-domain wraps, and coverage semantics</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>Rust PP0 model (seven-key contract, five active terms) with adjacent hardware snapshots and sampled <code>/proc</code> runtime-share ownership in a bounded CLI workflow and a per-interval node attribution path summed at workflow end (PID/container owners, one conserved ledger per interval)</td>
+<td>Continuous node windows, migration-safe ownership, ledger, and master consumption</td>
+</tr>
+<tr>
+<td>Coherent accounting windows</td>
+<td>Planned</td>
+<td>Ordered, quality-bearing host-local windows</td>
+</tr>
+<tr>
+<td>Durable allocation ledger and cumulative series</td>
+<td>Planned</td>
+<td>Restart-safe, replayable authoritative accounting</td>
+</tr>
+<tr>
+<td>Scheduler/cgroup ownership collector</td>
+<td><code>/proc</code> runtime-share ownership in the bounded CPU CLI; daemon collector planned</td>
+<td>Migration-safe task-attempt ownership evidence</td>
+</tr>
+<tr>
+<td>Attribution</td>
+<td>Node-local conserved CPU and DRAM allocations per interval, summed at workflow end; wall total with signed residual (per interval in the timeline)</td>
+<td>Node-local conserved allocations for CPU, DRAM, GPU, and wall</td>
+</tr>
+<tr>
+<td>DRAM allocation</td>
+<td>Measured per-socket RAPL budget, bundle-derived zero-traffic baseline, miss-weighted/runtime ownership proxy, conserved node and master aggregation (WP2)</td>
+<td>Stronger per-process/cgroup memory-activity evidence (WP13/WP16)</td>
+</tr>
+<tr>
+<td>GPU allocation</td>
+<td>Planned</td>
+<td>Device budget integration and exclusive-assignment first path</td>
+</tr>
+<tr>
+<td>Wall reconciliation</td>
+<td>Planned</td>
+<td>Coverage-aware host wall allocation with explicit residual</td>
+</tr>
+<tr>
+<td>Dask</td>
+<td>Master workflow wrapper and example worker plugins</td>
+<td>Stable workflow-to-cgroup/task-attempt identity and authoritative ownership evidence</td>
+</tr>
+<tr>
+<td>Code-level evidence</td>
+<td>Phase markers, per-task-group and per-function energy (eBPF profile) projected from the interval allocations, in the node result and the cluster roll-up; node-local detail in the history</td>
+<td>Uprobe markers, flame-graph export</td>
+</tr>
+<tr>
+<td>Master</td>
+<td>Control-plane coordination, SQLite reports, aggregation of conserved node results with partial/failed node entries</td>
+<td>Ledger or series ingestion, compatibility validation, recovery, and distributed-workflow aggregation</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Snapshot history and report JSON</td>
+<td>Durable budgets, evidence, ledger rows, cumulative series, and replay support</td>
+</tr>
+<tr>
+<td>Reporting</td>
+<td>Snapshot-based node/workflow reports and duration-only task comparison</td>
+<td>All projections derived from one ledger</td>
+</tr>
+<tr>
+<td>Shared workers and shared GPUs</td>
+<td>Later</td>
+<td>Explicit policies backed by sufficient evidence</td>
+</tr>
+<tr>
+<td>Offline replay and calibration</td>
+<td>Partially available</td>
+<td>Reproducible model/policy evaluation from stored evidence</td>
+</tr>
+<tr>
+<td>Authentication, authorization, and TLS</td>
+<td>Planned</td>
+<td>Controlled access to workflow and host data</td>
+</tr>
+<tr>
+<td>Privilege-separated collection</td>
+<td>Open deployment option</td>
+<td>Isolation without changing accounting semantics</td>
+</tr>
+</tbody>
+</table>
+<p>The following existing paths are retained only for diagnostics, comparison, or migration until their target replacements are complete:</p>
+<ul>
+<li>Master-side raw RAPL and smart-plug subtraction, especially when summing overlapping domains.</li>
+<li>Master-side calibration used as an alternative estimate.</li>
+<li>Duration-only task subdivision.</li>
+<li>Latest-value HTTP snapshots and node history used as accounting transport.</li>
+<li>Direct Dask node-history correlation and example Dask MQTT task events.</li>
+</ul>
+<p>These paths must be labelled legacy in user-facing reports and must never enter the measured-domain allocation ledger.</p>
+<h2 id="9-security-and-operational-boundaries">9. Security and Operational Boundaries<a class="headerlink" href="#9-security-and-operational-boundaries" title="Permanent link">&para;</a></h2>
+<p>Hardware access may require privileged RAPL, PMU, MSR, C-state, cgroup, and GPU access. The deployment must state its:</p>
+<ul>
+<li>trusted-network assumptions</li>
+<li>node/master and client authentication</li>
+<li>TLS policy</li>
+<li>workflow authorization</li>
+<li>process-metadata access policy</li>
+<li>secret handling</li>
+<li>API rate limits</li>
+<li>channel backpressure behavior</li>
+</ul>
+<p>These are required production concerns, not substitutes for source quality or accounting validation.</p>
+<h2 id="10-roadmap-and-open-decisions">10. Roadmap and Open Decisions<a class="headerlink" href="#10-roadmap-and-open-decisions" title="Permanent link">&para;</a></h2>
+<p>The detailed milestone order and exit criteria are maintained only in <code>docs/development/PLAN.md</code> (in the source repository). The architectural sequence is:</p>
+<ol>
+<li>Define common contracts, source semantics, and durable record boundaries.</li>
+<li>Deliver an authoritative CPU vertical slice from source windows through node ledger and master aggregation.</li>
+<li>Add DRAM, GPU, and coverage-aware wall reconciliation as independent domains.</li>
+<li>Extend ownership and policy to shared workers, shared devices, and broader workflow scope.</li>
+<li>Harden recovery, security, retention, operational deployment, and shadow-to-authoritative promotion criteria.</li>
+</ol>
+<p>Open decisions are grouped as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform</td>
+<td>Supported kernels, required hardware capability profiles, and the build/deploy path for the eBPF profiler (implemented with aya; needs nightly and <code>bpf-linker</code> to build)</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>In-process versus privilege-separated collection; node discovery and registration</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>SMT sharing, authoritative reservations, baseline allocation, and operational overlap rules</td>
+</tr>
+<tr>
+<td>Workflow scope</td>
+<td>Inclusion of scheduler, client, staging, retries, speculation, and cooldown</td>
+</tr>
+<tr>
+<td>Transport and storage</td>
+<td>Complete ledger rows, cumulative series, or both; retention; ordering; channel-full behavior</td>
+</tr>
+<tr>
+<td>Quality</td>
+<td>Uncertainty representation, freshness/error thresholds, and shadow-to-authoritative promotion criteria</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-related-documentation">11. Related Documentation<a class="headerlink" href="#11-related-documentation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../usage/HTTP_API/"><code>HTTP_API.md</code></a>: current node HTTP API; diagnostic and legacy snapshot behavior where noted.</li>
+<li><a href="../../usage/HARDWARE_COLLECTOR_INTEGRATION/"><code>HARDWARE_COLLECTOR_INTEGRATION.md</code></a>: current embedded collector integration and operational setup.</li>
+<li><a href="../../usage/DASK_INTEGRATION/"><code>DASK_INTEGRATION.md</code></a>: current/example Dask integration; not the authoritative task-ownership design.</li>
+<li><a href="../../usage/HISTORICAL_STORAGE/"><code>HISTORICAL_STORAGE.md</code></a>: current host-global snapshot history; not the target durable accounting ledger and distinct from the node-local workflow evidence log.</li>
+<li><code>ENERGY_MODEL.md</code>: legacy proportional attribution model (archived); not the measured-domain ledger architecture.</li>
+<li><a href="../../usage/PHASE_MARKERS/"><code>PHASE_MARKERS.md</code></a> and <a href="../../usage/CODE_PROFILE/"><code>CODE_PROFILE.md</code></a>: how to mark phases, profile code, and read the code-level evidence.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../usage/COMPILE/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Cross compilation">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Cross compilation
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../CPU_ENERGY_ATTRIBUTION/" class="md-footer__link md-footer__link--next" aria-label="Next: CPU attribution">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                CPU attribution
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
